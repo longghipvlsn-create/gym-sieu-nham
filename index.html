@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gym Siêu Nhẩm</title>
+<meta name="theme-color" content="#0f1116"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gym">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+/* VOICE: phòng tập buổi tối, năng lượng, khích lệ – bấm nhanh mỗi tối
+   IDEA: thanh tạ được "lắp đĩa" dần theo tuần dưới ánh đèn phòng gym
+   PICTURE: thanh tạ phát sáng trong thẻ hero, dải 7 ngày, vòng 4 việc hôm nay
+   COLOUR and TYPE: nền sắt đen, đĩa bumper đỏ / xanh / vàng; Barlow Condensed + Be Vietnam Pro
+   LAYOUT: một cột kiểu app điện thoại, tab dưới cùng, tối đa 560px */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#ffffff;--card2:#f3efe7;--ink:#15171c;--mut:#6a6f7a;--line:#e6e0d4;--red:#f26a21;--blue:#0e9f98;--yel:#ffc21a;--grey:#b9b2a5;--ok:#1fa85e;--gold:linear-gradient(135deg,#ffb300,#ff7a00 60%,#e0261f)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}#login{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:20px}.lg{width:min(420px,100%)}.guest .own,.guest [data-v=cuoc]{display:none!important}.guest .tabs{grid-template-columns:repeat(4,1fr)}.adm{display:none!important}.isadmin .adm{display:block!important}.isadmin .tabs{grid-template-columns:repeat(5,1fr)}body:not(.isadmin) #quan-ly{display:none!important}
+body{margin:0;background:radial-gradient(900px 420px at 10% -160px,#ffe1d6 0,transparent 70%),radial-gradient(800px 380px at 100% -120px,#fff1c4 0,transparent 70%),var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.app{max-width:560px;margin:0 auto;padding:16px 14px 104px}
+h1,h2,.big{font-family:"Barlow Condensed",sans-serif;line-height:1.02;margin:0}
+h1{font-size:30px;font-weight:800;letter-spacing:.3px}h1 span{color:var(--red)}
+h2{font-size:22px;font-weight:700;margin:24px 2px 10px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px;box-shadow:0 2px 10px rgba(40,30,10,.05)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:20px;cursor:pointer;flex:none}
+.hero{position:relative;overflow:hidden;background:radial-gradient(420px 220px at 50% 60%,rgba(255,130,40,.18),transparent 70%),radial-gradient(300px 160px at 100% 0,rgba(255,194,26,.22),transparent 70%),linear-gradient(180deg,#ffffff,#fff5f0);border:1px solid #f7dcc6;box-shadow:0 10px 30px rgba(226,80,26,.10);padding:18px 16px 14px}
+.hero .head{font:800 34px/1 "Barlow Condensed";margin-top:6px}
+.hero .head em{font-style:normal;color:var(--red)}.hero .head i{font-style:normal;color:var(--blue)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--card2);font-size:13px;font-weight:600;color:var(--mut)}
+.pill.y{background:#fff1c4;color:#9a6a00}
+.gold-t{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+#bar{width:100%;height:150px;display:block;margin-top:4px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}
+.day{text-align:center;font-size:12px;color:var(--mut);padding:7px 0 6px;border-radius:12px;cursor:pointer;background:rgba(0,0,0,.035);border:1.5px solid transparent;line-height:1.25}
+.day strong{display:block;font:700 17px "Barlow Condensed";color:var(--ink)}
+.day.on{border-color:var(--ink);background:#fff}
+.day.rest{background:repeating-linear-gradient(135deg,rgba(255,194,26,.28) 0 6px,rgba(255,255,255,.6) 6px 12px)}
+.day .dots{display:flex;justify-content:center;gap:3px;margin-top:4px;height:8px}.day .dots i{width:8px;height:8px;border-radius:50%}
+.dayhead{display:flex;align-items:center;gap:12px}
+#ring{width:64px;height:64px;flex:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.lbl{font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px}
+.chip{min-height:48px;padding:8px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:600 15px "Be Vietnam Pro";cursor:pointer;flex:1 1 0;transition:transform .12s,background .2s}
+.chip:active{transform:scale(.96)}
+.chip.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.r.sel{background:linear-gradient(135deg,#ff9640,#ea5418);border-color:#f26a21;color:#fff;box-shadow:0 6px 18px rgba(234,84,24,.32)}
+.chip.b.sel{background:linear-gradient(135deg,#2cc7b8,#0b8c86);border-color:var(--blue);color:#fff;box-shadow:0 6px 18px rgba(11,140,134,.30)}
+.chip.y.sel{background:linear-gradient(135deg,#ffd55a,#f0a800);border-color:var(--yel);color:#1a1a1a;box-shadow:0 6px 18px rgba(255,194,26,.3)}
+.chip.g.sel{background:#d9d4ca;border-color:#b9b2a5;color:var(--ink)}
+.chip small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.babe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.babe .chip{font-size:15px;padding:8px 6px;font-weight:800;font-family:"Barlow Condensed"}
+.babe .chip small{font-family:"Be Vietnam Pro";font-weight:400}
+input,select,textarea{font:16px "Be Vietnam Pro";color:var(--ink);background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px;width:100%}
+input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,.day:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.step{display:flex;gap:8px;align-items:center}.step input{text-align:center;font:800 32px "Barlow Condensed"}
+.save{width:100%;min-height:58px;border:0;border-radius:18px;background:linear-gradient(135deg,#ff9640,#ea5418);color:#fff;font:800 24px "Barlow Condensed";letter-spacing:1px;margin-top:16px;cursor:pointer;box-shadow:0 10px 26px rgba(234,84,24,.32)}
+.save:disabled{opacity:.5}
+.msg{min-height:22px;font-size:14px;margin-top:8px;text-align:center}
+.babepick{display:flex;flex-wrap:wrap;gap:6px}.babepick .chip{flex:1 0 54px}.ed-row{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px 40px;gap:6px;align-items:center;margin-top:6px}.ed-row input{min-height:40px;padding:6px;text-align:center}.ed-s{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}.babepick .chip{font:800 15px "Barlow Condensed";padding:6px 2px;min-height:44px}
+.ex{padding:0;overflow:hidden}.ex.fin{border-color:#bfe6cf}
+.exhead{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;padding:12px;cursor:pointer}
+.exhead:focus-visible{outline:3px solid var(--blue)}
+.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:var(--card2)}
+.thumb.ph{display:grid;place-items:center;font:800 26px "Barlow Condensed";color:var(--mut)}
+.exn{flex:1;display:flex;flex-direction:column;line-height:1.3}.exn b{font-size:15px}.exn small{color:var(--mut);font-size:13px}.exn .plan{color:var(--red);font-weight:600}
+.exs{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.cnt{font:800 22px "Barlow Condensed"}.ex.fin .cnt{color:var(--ok)}.ok{color:var(--ok);font-size:12px}
+.pr{background:var(--gold);color:#fff;font:800 12px "Barlow Condensed";padding:2px 8px;border-radius:999px;letter-spacing:.5px}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px}.gal img{scroll-snap-align:start;height:220px;border-radius:12px;flex:none;cursor:zoom-in;max-width:85%;object-fit:cover}
+.musbox{display:flex;gap:12px;align-items:center;margin:10px 12px 0;background:var(--card2);border-radius:14px;padding:10px;font-size:14px;line-height:1.5}
+.mus{width:150px;height:122px;flex:none}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}.dot.o{background:#f26a21}.dot.l{background:#ffc8a3}
+.exn .muz{color:var(--blue);font-weight:600}
+.gal .ill{height:220px;width:auto;flex:none;scroll-snap-align:start}.ill-t svg{width:64px;height:64px;display:block}.ill-t{overflow:hidden}
+.noimg{margin:0 12px;padding:12px;border:1.5px dashed var(--line);border-radius:12px}
+.fix{margin:10px 12px 0;background:#fff4dc;border:1px solid #f3d58a;border-radius:14px;padding:10px 12px;font-size:14px}.fix b{color:#8a5a00}.fix ul{margin:6px 0 0;padding-left:18px}.fix li{margin:3px 0}
+.lastt{margin:10px 12px 0}.sug{margin:8px 12px 0;background:#e6f7f5;border:1px solid #b3e3dd;border-radius:12px;padding:8px 12px;font-size:14px}
+.spark{display:block;width:calc(100% - 24px);height:56px;margin:8px 12px 0}
+.sethead{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 48px;gap:6px;margin:12px 12px 0;padding:0 6px;font-size:12px;font-weight:700;color:var(--mut);text-align:center;align-items:end}
+.unit{display:block;margin:2px auto 0;border:1px solid var(--line);background:var(--card2);color:var(--red);border-radius:999px;font:600 12px "Be Vietnam Pro";padding:3px 8px;min-height:28px;cursor:pointer}
+.sets{padding:6px 12px 0;display:flex;flex-direction:column;gap:6px}
+.set{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 48px;gap:6px;align-items:center;background:var(--card2);border-radius:14px;padding:6px}
+.set.done{background:#e3f6ea}
+.sn{font:800 20px "Barlow Condensed";text-align:center;line-height:1}.sn small{display:block;font:500 10px "Be Vietnam Pro";color:var(--mut)}
+.sv{display:flex;align-items:center;gap:2px}.sv input{min-height:44px;padding:4px;text-align:center;font:800 20px "Barlow Condensed";background:#fff}
+.mini{width:30px;height:44px;border:0;background:transparent;font-size:20px;color:var(--mut);cursor:pointer;flex:none}
+.tick{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:22px;color:var(--mut);cursor:pointer}
+.set.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+.ex .row,.ex .msg{padding:0 12px}.ex .save{width:calc(100% - 24px);margin:10px 12px 14px;font-size:20px;min-height:52px}
+.cam{display:flex;align-items:center;justify-content:center}
+.sumg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}.sumg b{display:block;font:800 26px "Barlow Condensed"}.sumg small{color:var(--mut);font-size:12px}
+.prbox{margin-top:10px;background:#fff4dc;border-radius:12px;padding:10px 12px;font-size:14px}
+.setup summary{font-size:15px}.setup ol{margin:4px 0 0;padding-left:20px;font-size:14px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:grid;place-items:center;padding:16px}#lb[hidden]{display:none}#lb img{max-width:100%;max-height:90vh;border-radius:12px}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(540px,calc(100% - 20px));background:rgba(255,255,255,.94);box-shadow:0 8px 28px rgba(40,30,10,.12);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:22px;display:grid;grid-template-columns:repeat(5,1fr);padding:6px}
+.tabs a{text-align:center;padding:8px 2px;font-weight:600;font-size:12px;color:var(--mut);text-decoration:none;border-radius:16px}
+.tabs a.on{color:#fff;background:linear-gradient(135deg,#ff9640,#ea5418)}
+.tabs a svg{display:block;margin:0 auto 2px;width:22px;height:22px}
+section{display:none}section.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpis .card{margin:0}
+.kpi .big{font-size:36px;font-weight:800}
+.prog{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:linear-gradient(90deg,#1fb86a,var(--ok));border-radius:5px}
+#wchart{height:240px;position:relative}#wchart svg{position:absolute;inset:0;width:100%;height:100%}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bd{text-align:center;font-size:13px;line-height:1.3}.bd svg{width:76px;height:88px;display:block;margin:0 auto 4px}.bd.on svg{filter:drop-shadow(0 6px 12px rgba(230,150,0,.35))}.bd.off{opacity:.35;filter:grayscale(1)}
+.lvl{display:flex;gap:16px;align-items:center;background:radial-gradient(300px 160px at 20% 50%,rgba(255,179,0,.25),transparent 70%),var(--card);border-color:#f0dca0}
+.lvl svg{flex:none;width:96px;height:110px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500}
+.scroll{overflow-x:auto}
+.money{font:800 48px "Barlow Condensed"}
+.bank{background:radial-gradient(320px 160px at 85% 0,rgba(61,220,132,.22),transparent 70%),var(--card)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid2 label{font-size:13px;color:var(--mut)}
+#shot{width:100%;border-radius:14px;margin-top:10px;display:none}
+.warn{color:var(--red);font-weight:600}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){section.on{animation:none}.chip{transition:none}}
+
+/* ===== Giao diện tối sinh động (bản web chung) ===== */
+:root{color-scheme:dark;--bg:#0e1015;--card:#171a22;--card2:#20242e;--ink:#f5f3ee;--mut:#9ca3af;--line:#2a2f3a;--red:#ff7a45;--blue:#a3e635;--yel:#facc15;--grey:#4b5160;--ok:#4ade80;--gold:linear-gradient(135deg,#ffd166,#ff9f1c 55%,#ff6b3d)}
+body{background:radial-gradient(900px 500px at 0% -10%,rgba(255,107,61,.16),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgba(163,230,53,.10),transparent 60%),var(--bg)!important}
+.card{box-shadow:none!important}
+.hero{background:radial-gradient(420px 220px at 50% 60%,rgba(255,107,61,.18),transparent 70%),linear-gradient(180deg,#1d2029,#15171e)!important;border-color:#33282a!important}
+.day.on{background:rgba(255,255,255,.08)!important}.day{background:rgba(255,255,255,.04)!important}
+.day.rest{background:repeating-linear-gradient(135deg,rgba(250,204,21,.18) 0 6px,transparent 6px 12px)!important}
+.pill.y{background:rgba(250,204,21,.14)!important;color:var(--yel)!important}
+.chip.sel{color:#111!important}.chip.g.sel{background:#3a3f4b!important;border-color:#5a6070!important;color:var(--ink)!important}
+.chip.r.sel{background:linear-gradient(135deg,#ff8a5c,#f0521e)!important;border-color:#ff6b3d!important;color:#fff!important}
+.chip.b.sel{background:linear-gradient(135deg,#d9f99d,#84cc16)!important;border-color:#a3e635!important;color:#1a2e05!important;box-shadow:0 6px 18px rgba(163,230,53,.3)!important}
+.save{background:linear-gradient(135deg,#ff8a5c,#f0521e)!important}
+.tabs{background:rgba(24,27,35,.92)!important;box-shadow:0 10px 30px rgba(0,0,0,.4)!important}
+.tabs a.on{background:linear-gradient(135deg,#ff8a5c,#f0521e)!important}
+.fix{background:#2a2312!important;border-color:#5b4716!important}.fix b{color:#facc15!important}
+.sug{background:#1a2810!important;border-color:#3f6212!important}
+.set.done{background:#15301f!important}.sv input,.tick{background:#12141a!important;color:var(--ink)}
+.prbox{background:#2a2312!important}.ex.fin{border-color:#2f6b45!important}
+.musbox{background:var(--card2)!important}
+.ov{display:flex;align-items:center;gap:16px;padding:22px 18px;background:radial-gradient(260px 200px at 85% 50%,rgba(255,107,61,.18),transparent 70%),radial-gradient(240px 160px at 0% 100%,rgba(250,204,21,.10),transparent 70%),var(--card)}
+.ov-l{flex:1}.ov-name{font:800 28px/1.1 "Be Vietnam Pro";margin-top:4px}.ov-left{margin-top:8px;font-size:16px}.ov-left b{color:var(--red)}
+#ovRing{width:128px;height:128px;flex:none}
+.ochip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:14px;font-weight:600}
+.ochip.hot{border-color:var(--red);color:#ffb08f;background:rgba(255,107,61,.10)}
+.jr{display:flex;align-items:center;gap:18px;margin:6px 0 12px}.jn{white-space:nowrap;flex:none;padding-right:4px}.jn{font:800 64px/1 "Barlow Condensed";color:var(--red)}.jn small{font-size:28px;color:var(--mut)}
+.g90{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px}
+.g90 i{aspect-ratio:1;border-radius:5px;background:#252a35;display:block}
+.g90 i.f{background:var(--gold);box-shadow:0 0 10px rgba(255,159,28,.45)}.g90 i.t{background:linear-gradient(180deg,var(--red) 50%,#252a35 50%)}.g90 i.e{background:linear-gradient(180deg,#252a35 50%,var(--blue) 50%)}.g90 i.m{background:#5a2f33}.g90 i.r{background:repeating-linear-gradient(135deg,rgba(250,204,21,.55) 0 3px,rgba(250,204,21,.15) 3px 6px)}
+.g90 i.now{outline:2px solid #ffb08f;outline-offset:1px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{outline-color:transparent}}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lg-rest{background:repeating-linear-gradient(135deg,rgba(250,204,21,.6) 0 3px,rgba(250,204,21,.15) 3px 6px)}
+.fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:15;border:0;border-radius:999px;padding:14px 20px;font:800 18px "Barlow Condensed";letter-spacing:.5px;color:#fff;background:linear-gradient(135deg,#ff8a5c,#f0521e);box-shadow:0 10px 28px rgba(240,82,30,.45);cursor:pointer}
+body:not(.on-home) .fab{display:none}
+#login{background:radial-gradient(700px 400px at 50% 0%,rgba(255,107,61,.18),transparent 60%),var(--bg)!important}
+@media(max-width:420px){.ov-name{font-size:23px}#ovRing{width:104px;height:104px}.g90{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.g90 i.now{animation:none}}
+
+/* ===== Hiệu ứng sinh động ===== */
+.ov{position:relative;overflow:hidden}
+.ov::before{content:"";position:absolute;width:260px;height:260px;right:-60px;top:-80px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,69,.35),transparent 65%);animation:blob 9s ease-in-out infinite alternate;pointer-events:none}
+.ov::after{content:"";position:absolute;width:220px;height:220px;left:-70px;bottom:-110px;border-radius:50%;background:radial-gradient(circle,rgba(163,230,53,.22),transparent 65%);animation:blob 11s ease-in-out infinite alternate-reverse;pointer-events:none}
+.ov>*{position:relative}
+@keyframes blob{to{transform:translate(-40px,40px) scale(1.15)}}
+.arc{animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{stroke-dasharray:0 999}}
+.g90 i{animation:pop .45s cubic-bezier(.3,1.5,.6,1) both;animation-delay:calc(var(--i)*10ms)}
+.g90 i.now{animation:pop .45s cubic-bezier(.3,1.5,.6,1) both,pulse 1.6s ease-in-out .9s infinite;animation-delay:calc(var(--i)*10ms),.9s}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.g90 i.f{animation:pop .45s cubic-bezier(.3,1.5,.6,1) both,glow 2.4s ease-in-out 1s infinite;animation-delay:calc(var(--i)*10ms),1s}
+@keyframes glow{50%{box-shadow:0 0 16px rgba(255,180,60,.75)}}
+.plate{animation:drop .5s cubic-bezier(.3,1.4,.6,1) both}@keyframes drop{from{transform:translateY(-24px);opacity:0}}
+section.on>.card,section.on>div>.card,section.on>h2{animation:rise .45s ease both}
+section.on>.card:nth-of-type(2){animation-delay:.06s}section.on>.card:nth-of-type(3){animation-delay:.12s}section.on>.card:nth-of-type(4){animation-delay:.18s}section.on>.card:nth-of-type(5){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.ochip{animation:rise .5s ease both}.ochip:nth-child(2){animation-delay:.1s}.ochip:nth-child(3){animation-delay:.2s}.ochip:nth-child(4){animation-delay:.3s}
+.ochip.fire{border-color:rgba(255,122,69,.5)}.flame{width:16px;height:16px;transform-origin:50% 90%;animation:flick 1.2s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scale(1.12,1.18) rotate(-4deg)}}
+.ochip.hot{animation:rise .5s ease both,beat 2s ease-in-out 1s infinite}@keyframes beat{50%{box-shadow:0 0 0 6px rgba(255,122,69,.0),0 0 18px rgba(255,122,69,.35)}}
+.jn{background:linear-gradient(180deg,#ffd166,#ff7a45);-webkit-background-clip:text;background-clip:text;color:transparent}.jn small{-webkit-text-fill-color:var(--mut)}
+.fab{animation:fabin .6s cubic-bezier(.3,1.5,.6,1) .4s both,breathe 3s ease-in-out 1.2s infinite}
+@keyframes fabin{from{transform:scale(.4);opacity:0}}@keyframes breathe{50%{box-shadow:0 10px 34px rgba(255,122,69,.7)}}
+.fab:active,.save:active{transform:scale(.96)}
+.card{transition:transform .2s,border-color .2s}.ex .exhead:active{transform:scale(.99)}
+.tick{transition:transform .15s,background .2s}.set.done .tick{animation:tickpop .35s cubic-bezier(.3,1.6,.6,1)}@keyframes tickpop{50%{transform:scale(1.25)}}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-80px);background:linear-gradient(135deg,#ffb27a,#ea580c);color:#fff;font-weight:700;padding:10px 18px;border-radius:999px;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .4s cubic-bezier(.3,1.4,.6,1);pointer-events:none}
+#toast.show{animation:toast 2.6s ease both}@keyframes toast{10%,80%{transform:translate(-50%,0)}100%{transform:translate(-50%,-80px)}}
+.tabs a{transition:background .25s,color .25s}
+@media (prefers-reduced-motion:reduce){.ov::before,.ov::after,.arc,.g90 i,.plate,section.on>.card,section.on>h2,.ochip,.flame,.fab,#toast.show{animation:none!important}}
+
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}.calhead b{font:800 20px "Barlow Condensed";letter-spacing:.5px}.calhead .ib{width:38px;height:38px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 54px;gap:5px}
+.cal .ch{font-size:11px;font-weight:700;color:var(--mut);text-align:center;padding-bottom:2px}
+.cal i{position:relative;aspect-ratio:1;border-radius:8px;background:#232833;display:block;font-style:normal;animation:pop .4s cubic-bezier(.3,1.5,.6,1) both}
+.cal i span{position:absolute;left:5px;top:3px;font:700 12px "Be Vietnam Pro";color:#c8ccd4}
+.cal i.out{opacity:.35}
+.cal i.f{background:var(--gold);box-shadow:0 0 10px rgba(255,159,28,.4)}.cal i.f span{color:#3a1a00}
+.cal i.t{background:linear-gradient(180deg,var(--red) 50%,#232833 50%)}.cal i.t span{color:#fff}
+.cal i.e{background:linear-gradient(180deg,#232833 50%,var(--blue) 50%)}
+.cal i.m{background:#4a2a2e}.cal i.r{background:repeating-linear-gradient(135deg,rgba(250,204,21,.5) 0 3px,rgba(250,204,21,.12) 3px 6px)}
+.cal i.now{outline:2px solid #ffb27a;outline-offset:1px;animation:pop .4s both,pulse 1.6s ease-in-out .6s infinite}
+.cal .ws{font-style:normal;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:8px;background:#1d212a;border:1px solid var(--line);line-height:1.15;padding:2px}
+.cal .ws b{font:800 13px "Barlow Condensed"}.cal .ws .wt{color:var(--red)}.cal .ws .we{color:var(--blue)}
+.cal .ws small{font:800 9px "Be Vietnam Pro";letter-spacing:.5px;color:#3a1a00;background:var(--gold);border-radius:4px;padding:0 4px;margin-top:1px}
+.cal .ws.gold{border-color:#ffb020;box-shadow:0 0 12px rgba(255,176,32,.35)}.cal .ws.miss{border-color:#6b3238}.cal .ws.fut{opacity:.45}
+@media(max-width:420px){.cal{grid-template-columns:repeat(7,minmax(0,1fr)) 46px;gap:4px}.cal i span{font-size:11px;left:4px;top:2px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><div><h1>GYM <span id="uname">SIÊU NHẨM</span></h1><div class="mut"><span id="sync">Đang tải…</span> · <a href="#" id="logout" style="color:var(--mut)">Đăng xuất</a></div></div>
+  <button class="ib" id="reload" aria-label="Tải lại">⟳</button></div>
+
+  <section id="hom-nay">
+    <div class="card ov">
+      <div class="ov-l"><div class="mut" id="greet">Chào bạn</div><div class="ov-name" id="ovName"></div><div class="ov-left" id="ovLeft"></div><div class="row" id="ovChips" style="margin-top:12px"></div></div>
+      <svg id="ovRing" viewBox="0 0 140 140" aria-label="Tiến độ hôm nay"></svg>
+    </div>
+    <div class="card jr-card">
+      <div class="lbl" style="font-size:18px">Hành trình 90 ngày</div>
+      <div class="jr"><div class="jn"><span id="jDay">1</span><small>/90</small></div><div><b id="jPhase"></b><div class="mut" id="jSub"></div></div></div>
+      <div class="calhead"><button class="ib" id="calPrev" aria-label="Tháng trước">‹</button><b id="calTitle"></b><button class="ib" id="calNext" aria-label="Tháng sau">›</button></div>
+      <div class="cal" id="cal"></div>
+      <div class="legend"><span><i style="background:var(--gold)"></i>Tập + ăn chuẩn</span><span><i style="background:linear-gradient(180deg,var(--red) 50%,#252a35 50%)"></i>Chỉ tập</span><span><i style="background:linear-gradient(180deg,#252a35 50%,var(--blue) 50%)"></i>Chỉ ăn chuẩn</span><span><i class="lg-rest"></i>Ngày nghỉ 29–31</span><span><i style="background:#4a2a2e"></i>Bỏ lỡ</span><span style="width:100%">Cột Tuần: <b style="color:var(--red)">tập</b> / mục tiêu · <b style="color:var(--blue)">ăn chuẩn</b> / mục tiêu, viền vàng là Tuần Vàng</span></div>
+    </div>
+    <div class="card hero">
+      <div class="top"><span class="pill" id="wkTitle">Tuần này</span><span class="pill y" id="restPill" hidden></span></div>
+      <div class="head" id="wkHead">&nbsp;</div>
+      <div class="mut" id="wkSub"></div>
+      <svg id="bar" viewBox="0 0 400 150" role="img" aria-label="Thanh tạ tiến độ tuần"></svg>
+      <div class="days" id="days"></div>
+    </div>
+
+    <div class="card">
+      <div class="dayhead"><svg id="ring" viewBox="0 0 64 64" aria-label="Việc đã điền hôm nay"></svg>
+        <div style="flex:1"><div class="big" id="dTitle" style="font-size:28px">Hôm nay</div><div class="mut" id="dSub"></div></div>
+        <button class="ib" id="prev" aria-label="Ngày trước">‹</button><button class="ib" id="next" aria-label="Ngày sau">›</button></div>
+    </div>
+
+    <div class="card">
+      <div class="lbl" id="fillAnchor">Đi tập <span class="mut" id="lastBabe"></span></div>
+      <div class="row"><button class="chip r" data-t="1">Có tập</button><button class="chip g" data-t="0">Nghỉ</button></div>
+      <div class="babe" id="babe"></div>
+      <a href="#tap" class="chip r sel" id="goTap" style="display:none;text-align:center;text-decoration:none;margin-top:10px;line-height:32px">Ghi chi tiết set, rep, kg →</a>
+    </div>
+
+    <div class="card">
+      <div class="lbl">Ăn uống</div>
+      <div class="row" id="eat">
+        <button class="chip b" data-e="✅ Đúng plan">Đúng plan<small>+1 đĩa</small></button>
+        <button class="chip y" data-e="🟡 Kiểm soát">Kiểm soát<small>ăn ngoài</small></button>
+        <button class="chip g" data-e="❌ Tự do">Tự do<small>0 điểm</small></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lbl">Cân nặng sáng <span class="mut" id="wHint"></span></div>
+      <div class="step"><button class="ib" data-s="-0.1">−</button><input id="w" type="number" inputmode="decimal" step="0.1" min="40" max="150" aria-label="Cân nặng kg"><button class="ib" data-s="0.1">+</button></div>
+    </div>
+
+    <div class="card own">
+      <div class="lbl">Creatine <span class="mut" id="creHint"></span></div>
+      <div class="row"><button class="chip b" id="creBtn">Đã uống</button><input id="cre" type="number" inputmode="decimal" min="0" max="20" style="max-width:100px" aria-label="Số gram creatine"></div>
+    </div>
+
+    <div class="card">
+      <div class="lbl">Chạy / đi bộ</div>
+      <div class="row" id="run"><button class="chip g" data-r="">Không</button><button class="chip r" data-r="🏃 Chạy">Chạy</button><button class="chip b" data-r="🚶 Đi bộ">Đi bộ</button></div>
+      <div class="step" style="margin-top:8px" id="kmBox"><input id="km" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="km"><span class="mut">km</span></div>
+    </div>
+
+    <div class="card">
+      <details><summary>Ghi chú · Thẻ miễn</summary>
+        <textarea id="note" rows="2" placeholder="Ghi chú ngắn"></textarea>
+        <select id="ex" style="margin-top:8px" aria-label="Thẻ miễn">
+          <option value="">Không dùng thẻ miễn</option><option>🛡️ Ốm</option><option>🛡️ Công tác</option><option>🛡️ Việc gia đình gấp</option>
+        </select>
+        <div class="mut" style="margin-top:6px">Tối đa 2 ngày/tháng, nhớ báo nhóm trước.</div>
+      </details>
+    </div>
+    <button class="save" id="save">LƯU VÀO SHEET</button>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section id="tap">
+    <div class="card">
+      <div class="top" style="margin-bottom:10px"><div class="big" style="font-size:26px">Buổi tập</div><span class="pill" id="tapDate"></span></div>
+      <div class="babepick" id="pick"></div><button class="chip" id="planBtn" style="margin-top:8px;width:100%" hidden>Lịch tập của tôi: theo giáo án BABE · đổi</button>
+      <details class="setup" style="margin-top:8px"><summary>Setup form trước mỗi bài</summary><ol><li>Nhô vai</li><li>Xoay vai ra sau, ưỡn ngực</li><li>Hít hơi, gồng chắc core và giữ nguyên</li></ol>
+      <div class="mut" style="margin-top:6px">Tempo 1-0-2-0: lên nhanh 1 nhịp, xuống chậm 2 nhịp. Mất form thì ngắt hơi, setup lại rồi tập tiếp, không cheat. Tập xong ấn 2 ngón tay vào cơ chính xem có căng, pump không.</div></details>
+    </div>
+    <div id="tapList"></div>
+    <div class="card" id="tapSum"></div>
+  </section>
+
+  <section id="co-the">
+    <h2>Cân nặng mỗi sáng</h2>
+    <div class="card"><div class="fig" id="wchart"></div><div class="mut">Chấm: cân từng ngày · Đường: trung bình 7 ngày<span class="own"> · Nét đứt: mục tiêu 78 kg</span></div></div>
+    <h2>InBody<span class="own"> so với mục tiêu 31/01/2027</span></h2>
+    <div class="kpis" id="ibk"></div>
+    <div class="card"><details><summary>Nhập lần đo InBody mới</summary>
+      <div class="grid2" id="ibf"></div>
+      <button class="save" id="ibSave" style="background:var(--blue)">LƯU LẦN ĐO</button><div class="msg" id="ibMsg"></div>
+    </details></div>
+  </section>
+
+  <section id="huy-hieu">
+    <div class="card lvl" id="lvl"></div>
+    <h2>Tuần Vàng</h2><div class="card"><div class="badges" id="bWeek"></div></div>
+    <h2>Giảm cân</h2><div class="card"><div class="badges" id="bWeight"></div></div>
+    <h2>Chạy bộ · đường tới 21 km</h2><div class="card"><div class="badges" id="bRun"></div></div>
+    <h2>Kỷ lục mới</h2><div class="card" id="bPR"><div class="mut">Mỗi lần nâng nặng hơn kỷ lục cũ của một bài, huy hiệu hiện ở đây.</div></div>
+    <h2>Chu kỳ creatine</h2><div class="card"><div class="badges" id="bCre"></div></div>
+  </section>
+
+  <section id="quan-ly">
+    <h2>Thành viên</h2>
+    <div class="card"><div class="lbl">Thêm người tham gia</div>
+      <form id="addF" class="grid2"><div><label for="aName">Họ tên</label><input id="aName" required placeholder="Họ tên đầy đủ"></div><div><label for="aPin">Mã PIN cấp cho họ</label><input id="aPin" inputmode="numeric" maxlength="6" required placeholder="4–6 số"></div>
+      <button class="save" style="grid-column:1/-1;margin-top:4px" type="submit">THÊM</button></form><div class="msg" id="aMsg"></div></div>
+    <div class="card scroll"><table><thead><tr><th>Tên</th><th>Tập 7 ngày</th><th>Ăn chuẩn</th><th>Cập nhật</th><th></th></tr></thead><tbody id="memT"></tbody></table>
+    <div class="mut" style="margin-top:8px">Bấm vào tên để đặt lại PIN hoặc xoá.</div></div>
+    <div class="card" id="memAct" hidden></div>
+  </section>
+
+  <section id="cuoc">
+    <div class="card bank"><div class="mut">Số dư mỗi bạn đang giữ</div><div class="money" id="bal">—</div><div class="mut" id="cum"></div></div>
+    <div class="card" id="nowWk"></div>
+    <div class="card"><div class="lbl">Ảnh tổng kết tuần gửi nhóm</div>
+      <div class="row"><select id="shotWk" aria-label="Chọn tuần"></select><button class="chip r sel" id="mkShot">Tạo ảnh</button></div>
+      <img id="shot" alt="Ảnh tổng kết tuần"><div class="row" style="margin-top:8px"><button class="chip" id="dl" hidden>Tải ảnh</button></div><div class="mut" id="shotHint"></div>
+    </div>
+    <h2>Từng tuần</h2>
+    <div class="card scroll"><table><thead><tr><th>Tuần</th><th>Tập</th><th>Ăn ✓</th><th>Phạt</th><th>Số dư</th></tr></thead><tbody id="camT"></tbody></table>
+    <div class="mut" style="margin-top:8px">Số tiền lấy thẳng từ tab CAM KẾT của Sheet.</div></div>
+  </section>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<button class="fab" id="fab">Điền hôm nay</button>
+<div id="login" hidden><div class="lg">
+  <h1>GYM <span>SIÊU NHẨM</span></h1><div class="mut" style="margin:6px 0 16px">Theo dõi tập luyện, ăn uống và tăng cơ giảm mỡ mỗi ngày</div>
+  <form id="lgf"><label class="mut" for="lgName">Họ tên</label><input id="lgName" autocomplete="username" required placeholder="VD: Mai Tài Long">
+  <label class="mut" for="lgPin" style="display:block;margin-top:10px">Mã PIN (4–6 số)</label><input id="lgPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="current-password" required>
+  <button class="save" id="lgBtn" type="submit">ĐĂNG NHẬP</button><div class="msg" id="lgMsg"></div></form>
+  <div class="mut" style="font-size:13px">Chưa có tài khoản hoặc quên PIN? Nhắn thầy Long để được cấp.</div>
+</div></div>
+<div id="lb" hidden role="dialog" aria-label="Ảnh phóng to"><img id="lbImg" alt="Ảnh bài tập"></div>
+<nav class="tabs">
+  <a href="#hom-nay" data-v="hom-nay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h3M19 12h3M5 8v8M19 8v8M8 6v12M16 6v12M8 12h8"/></svg>Hôm nay</a>
+  <a href="#tap" data-v="tap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Tập</a>
+  <a href="#co-the" data-v="co-the"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20l6-7 4 3 8-10"/></svg>Cơ thể</a>
+  <a href="#huy-hieu" data-v="huy-hieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="14" r="6"/><path d="M8 3l4 5 4-5"/></svg>Huy hiệu</a>
+  <a href="#quan-ly" data-v="quan-ly" class="adm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M17 8h5M19.5 5.5v5"/></svg>Quản lý</a>
+  <a href="#cuoc" data-v="cuoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Tiền cược</a>
+</nav>
+
+<script>
+{
+const GYM='',IB='',SRV='Google Sheets';
+let START_W=81.8,TARGET_W=78,MODE='sheet',DB=null,UID=null;let BABES=['BABE 1','BABE 2','BABE 3','BABE 5','BABE 6','BABE 7'];
+const BABE_NAME={'BABE 1':'Ngực Vai Tay sau','BABE 2':'Lưng Tay trước','BABE 3':'Chân','BABE 5':'Ngực Vai (Hyper)','BABE 6':'Lưng Tay (Hyper)','BABE 7':'Vai Full tay'};
+const CRE=[[3,5],[8,8],[16,10],[26,12],[36,15],[46,12],[54,10],[59,8],[62,5]];
+const LV=[[0,'Tân binh','#9a9ba3'],[1,'Đồng','#b0703c'],[3,'Bạc','#a9b2bd'],[6,'Vàng','#f2b705'],[9,'Bạch kim','#6fd0d6'],[13,'Kim cương','#4d7cff']];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?null:n};
+const vnd=n=>n==null?'—':Math.round(n).toLocaleString('vi-VN')+' đ';
+const pd=s=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s||'');return m?new Date(+m[3],m[2]-1,+m[1]):null};
+const key=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+const serial=d=>Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5);
+let mcp=null,S={rows:[],cam:[],ib:[],tgt:null},cur=-1,D={};
+
+const vals=p=>{for(let i=0;i<3;i++){if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){break}}else if(p&&!p.values&&p.content!=null)p=p.content;else break}return (p&&p.values)||[]};
+async function get(id,range){if(MODE==='db')return dbGet(range);const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:id,range});return vals(r.payload)}
+async function put(id,range,values){if(MODE==='db')return dbPut(range,values);return mcp.callTool(SRV,'update_values',{spreadsheetId:id,range,values})}
+async function app(id,range,values){if(MODE==='db')return dbApp(range,values);return mcp.callTool(SRV,'append_values',{spreadsheetId:id,range,values})}
+
+
+/* ---- CẤU HÌNH SUPABASE: điền 2 dòng này (Supabase → Project Settings → API) ---- */
+const SB_URL='https://xhqjysqwiueojsupaefj.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhocWp5c3F3aXVlb2pzdXBhZWZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzI1NzksImV4cCI6MjExMTYwODU3OX0.nFFRVe-UUc5nEJPgGcmm-u8BOnAs7ZaKeWnLaN57oeU';
+/* Bản demo: chạy với dữ liệu mẫu trong trình duyệt khi không mở từ trang thật (github.io) hoặc khi link có ?demo */
+const DEMO=/[?&]demo/.test(location.search)||!/github\.io|vatlysieunham|localhost/.test(location.hostname);
+
+/* ---- Dữ liệu mẫu cho bản demo ---- */
+const DM={users:{'thầy long':{name:'Thầy Long',pin:'1234',admin:true},'minh anh':{name:'Minh Anh',pin:'1111'}},docs:{}};
+(function seed(){const t=new Date();t.setHours(0,0,0,0);const st=new Date(t);st.setDate(st.getDate()-27);const D={};let w=81.8;
+  for(let d=new Date(st),i=0;d<t;d.setDate(d.getDate()+1),i++){const wd=(d.getDay()+6)%7,tr=[0,1,2,4].includes(wd)&&i!==9;w-=0.08+(Math.sin(i)*0.15);
+    D[`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`]={trained:tr,babe:tr?['BABE 1','BABE 2','BABE 3','BABE 5','BABE 6','BABE 7'][i%6]:'',eat:wd===6?'🟡 Kiểm soát':i===12?'❌ Tự do':'✅ Đúng plan',w:+w.toFixed(1),run:wd===5?'🚶 Đi bộ':'',km:wd===5?4:null}}
+  DM.docs['thầy long|days']=D;DM.docs['minh anh|days']={};
+  const L={};[[-14,40],[-7,42.5]].forEach(([o,kg],k)=>{const d=new Date(t);d.setDate(d.getDate()+o);const ds=key(d);[10,10,8,5,5,5].forEach((r,j)=>{L['d'+k+j]={d:ds,ts:k*10+j,v:[ds,'BABE 1',1,'Barbell Bench Press',j+1,j<3?'Pre':'Hardcore',j<3?kg:kg+10,r,(j<3?kg:kg+10)*r,'kg tổng']}})});
+  DM.docs['thầy long|log']=L;DM.docs['thầy long|inbody']={r10:{date:key(st),score:71,w:81.8,smm:33.1,fat:23.6,pbf:28.9,vis:9,whr:.93}}})();
+async function demoRpc(fn,a){await new Promise(r=>setTimeout(r,120));const k=(a.p_name||'').trim().toLowerCase().replace(/\s+/g,' '),u=a.p_token&&a.p_token.slice(5);
+  if(fn==='gym_login'){const x=DM.users[k];return x&&x.pin===a.p_pin?{token:'demo-'+k,name:x.name,is_admin:!!x.admin}:{error:'Sai họ tên hoặc mã PIN (demo: Thầy Long / 1234)'}}
+  if(fn==='gym_logout')return null;
+  if(fn==='gym_admin_list')return Object.entries(DM.users).map(([id,x])=>{const ds=DM.docs[id+'|days']||{};const r=Object.entries(ds).filter(([d])=>Date.now()-new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6))<7*864e5);return{id,name:x.name,is_admin:!!x.admin,tap7:r.filter(([,v])=>v.trained).length,an7:r.filter(([,v])=>String(v.eat).startsWith('✅')).length,last_update:r.length?new Date().toISOString():null}});
+  if(fn==='gym_admin_add'){if(DM.users[k])throw new Error('Tên này đã có');DM.users[k]={name:a.p_name.trim(),pin:a.p_pin};return null}
+  if(fn==='gym_admin_reset'){DM.users[a.p_user].pin=a.p_pin;return null}
+  if(fn==='gym_admin_delete'){delete DM.users[a.p_user];return null}
+  const c=u+'|'+a.p_coll;DM.docs[c]=DM.docs[c]||{};
+  if(fn==='gym_list')return Object.entries(DM.docs[c]).map(([id,data])=>({id,data}));
+  if(fn==='gym_set'){DM.docs[c][a.p_id]={...(DM.docs[c][a.p_id]||{}),...a.p_data};return null}
+  if(fn==='gym_del'){delete DM.docs[c][a.p_id];return null}
+}
+let TOKEN=null,UNAME='';
+async function rpc(fn,args){
+  if(DEMO)return demoRpc(fn,args);
+  if(SB_URL.includes('YOUR-PROJECT'))throw new Error('Chưa điền SB_URL và SB_KEY trong index.html');
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify(args)});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const m=(j&&j.message)||('Lỗi '+r.status);if(/hết hạn/.test(m)){try{localStorage.removeItem('gym_token')}catch(e){}showLogin(m)}throw new Error(m)}
+  return j}
+function showLogin(msg){$('#login').hidden=false;if(msg)$('#lgMsg').textContent=msg}
+document.addEventListener('submit',async e=>{if(e.target.id!=='lgf')return;e.preventDefault();const n=$('#lgName').value.trim(),p=$('#lgPin').value.trim(),m=$('#lgMsg');
+  if(!/^\d{4,6}$/.test(p)){m.textContent='Mã PIN phải gồm 4–6 chữ số';return}
+  m.textContent='Đang xử lý…';$('#lgBtn').disabled=true;
+  try{const r=await rpc('gym_login',{p_name:n,p_pin:p});if(r&&r.error)throw new Error(r.error);TOKEN=r.token;UNAME=r.name;try{localStorage.setItem('gym_token',TOKEN);localStorage.setItem('gym_name',UNAME);localStorage.setItem('gym_admin',r.is_admin?'1':'')}catch(x){}location.reload()}
+  catch(err){m.textContent=err.message}$('#lgBtn').disabled=false});
+document.addEventListener('click',async e=>{if(e.target.id!=='logout')return;e.preventDefault();try{await rpc('gym_logout',{p_token:TOKEN})}catch(x){}try{localStorage.removeItem('gym_token')}catch(x){}location.reload()});
+/* ---- Quản lý thành viên (chỉ admin) ---- */
+let MEM=[];
+async function loadMem(){try{MEM=await rpc('gym_admin_list',{p_token:TOKEN})||[];renderMem()}catch(e){$('#aMsg').textContent=e.message}}
+function ago(t){if(!t)return '—';const d=Math.floor((Date.now()-new Date(t))/864e5);return d<=0?'hôm nay':d+' ngày trước'}
+function renderMem(){$('#memT').innerHTML=MEM.map((u,i)=>`<tr><td><a href="#" data-mem="${i}">${esc(u.name)}</a>${u.is_admin?' <span class="pill">quản lý</span>':''}</td><td>${u.tap7}</td><td>${u.an7}</td><td>${ago(u.last_update)}</td><td></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Chưa có ai</td></tr>'}
+document.addEventListener('submit',async e=>{if(e.target.id!=='addF')return;e.preventDefault();const m=$('#aMsg');m.textContent='Đang thêm…';
+  try{await rpc('gym_admin_add',{p_token:TOKEN,p_name:$('#aName').value.trim(),p_pin:$('#aPin').value.trim()});m.textContent=`Đã thêm ${$('#aName').value.trim()} – PIN ${$('#aPin').value.trim()}. Gửi họ link app, họ tên và PIN để đăng nhập.`;e.target.reset();loadMem()}catch(err){m.textContent=err.message}});
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-mem]');if(a){e.preventDefault();const u=MEM[+a.dataset.mem],box=$('#memAct');box.hidden=false;
+  box.innerHTML=`<div class="lbl">${esc(u.name)}</div><div class="grid2"><div><label for="rPin">PIN mới</label><input id="rPin" inputmode="numeric" maxlength="6" placeholder="4–6 số"></div><div style="display:flex;align-items:end"><button class="chip r sel" data-ma="reset" data-id="${esc(u.id)}">Đặt lại PIN</button></div></div>${u.is_admin?'':`<button class="chip" style="margin-top:10px;color:var(--red)" data-ma="del" data-id="${esc(u.id)}">Xoá người này và toàn bộ dữ liệu</button>`}<div class="msg" id="mMsg"></div>`;box.scrollIntoView({behavior:'smooth'});return}
+  const b=e.target.closest('[data-ma]');if(!b)return;const m=$('#mMsg');
+  try{if(b.dataset.ma==='reset'){await rpc('gym_admin_reset',{p_token:TOKEN,p_user:b.dataset.id,p_pin:$('#rPin').value.trim()});m.textContent='Đã đặt lại PIN: '+$('#rPin').value.trim()}
+    else{if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Bấm lần nữa để xoá vĩnh viễn';return}await rpc('gym_admin_delete',{p_token:TOKEN,p_user:b.dataset.id});$('#memAct').hidden=true;loadMem()}}catch(err){m.textContent=err.message}});
+/* ---- Chế độ bạn tập: dữ liệu riêng lưu trong app (db), giả lập cấu trúc Sheet ---- */
+const COLS=s=>s.split('').reduce((a,c)=>a*26+c.charCodeAt(0)-64,0)-1;
+const pr=range=>{const [sh,c]=range.split('!');const m=/^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/.exec(c);return{sh,c1:COLS(m[1]),r1:+m[2],c2:m[3]?COLS(m[3]):COLS(m[1]),r2:m[4]?+m[4]:+m[2]}};
+let BASE=new Date(2026,10,2),FSTART=new Date(2026,10,30),FEND=new Date(2027,11,31);
+const dk=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+const rowDate=r=>new Date(FSTART.getFullYear(),FSTART.getMonth(),FSTART.getDate()+r-5);
+const dataOf=d=>typeof d.data==='function'?d.data():(d.data||d);
+async function all(n){const arr=await rpc('gym_list',{p_token:TOKEN,p_coll:n});return (arr||[]).map(d=>({id:d.id,...(d.data||{})}))}
+async function merge(n,id,obj){return rpc('gym_set',{p_token:TOKEN,p_coll:n,p_id:id,p_data:obj})}
+let LOGMAP={},DAYS={};
+async function dbGet(range){
+  const p=pr(range);
+  if(p.sh==='HẰNG NGÀY'||p.sh==='CAM KẾT'){
+    DAYS={};(await all('days')).forEach(d=>DAYS[d.id]=d);
+    {const ks=Object.keys(DAYS).sort(),t=new Date();t.setHours(0,0,0,0);let st=ks.length?new Date(+ks[0].slice(0,4),+ks[0].slice(4,6)-1,+ks[0].slice(6)):t;if(st>t)st=t;st.setDate(st.getDate()-((st.getDay()+6)%7));FSTART=st;BASE=new Date(st);FEND=new Date(t.getFullYear()+1,11,31)}
+    const rows=[];const T=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+    for(let d=new Date(FSTART),r=5;d<=FEND;d.setDate(d.getDate()+1),r++){const x=DAYS[dk(d)]||{};const wk=Math.floor((d-BASE)/864e5/7)+1;
+      rows.push([key(d),T[d.getDay()],x.w??'','',`Tuần ${wk}`,x.trained?'TRUE':'FALSE',x.babe||'','',x.cre??'',x.eat||'','','',x.note||'',x.ex||'','',x.run||'',x.km??''])}
+    rows.forEach((r,i)=>{const ws=rows.slice(Math.max(0,i-6),i+1).map(x=>num(x[2])).filter(v=>v!=null);if(num(r[2])!=null&&ws.length)r[3]=(ws.reduce((a,b)=>a+b,0)/ws.length).toFixed(1)});
+    if(p.sh==='HẰNG NGÀY')return rows;
+    const W={};rows.forEach(r=>{(W[r[4]]=W[r[4]]||[]).push(r)});const today=new Date();today.setHours(0,0,0,0);
+    return Object.entries(W).map(([wk,rs])=>{const from=pd(rs[0][0]),to=pd(rs[rs.length-1][0]);const ex=rs.filter(x=>x[13]).length,rest=rs.filter(x=>pd(x[0]).getDate()>=29).length;
+      const tap=rs.filter(x=>x[5]==='TRUE').length,eat=rs.filter(x=>String(x[9]).startsWith('✅')).length,miss=Math.max(0,4-ex-rest-tap)+Math.max(0,5-ex-rest-eat);
+      return[wk,rs[0][0],rs[rs.length-1][0],tap,'',eat,'',today>to?'Đã chốt':today>=from?'Đang diễn ra':'Chưa đến',miss?1:0,'','','',ex,rest]}).filter(r=>r[7]!=='Chưa đến');
+  }
+  if(p.sh==='INBODY'){const ib={};(await all('inbody')).forEach(d=>ib[d.id]=d);const out=[[],[],[]];
+    for(let r=10;r<=23;r++){const x=ib['r'+r];out.push(x?[r===10?'Lần đo đầu':'Lần đo',x.date||'','',x.score??'',x.w??'',x.smm??'',x.fat??'',x.pbf??'','',x.vis??'',x.whr??'']:[r===10?'Lần đo đầu':'Lần đo'])}return out}
+  if(p.sh==='NHẬT KÝ TẬP'){const L=(await all('log')).sort((a,b)=>(pd(a.d)-pd(b.d))||((a.ts||0)-(b.ts||0)));LOGMAP={};
+    return L.map((x,i)=>{LOGMAP[i+2]=x.id;return x.v||[]})}
+  return [];
+}
+let QUEUE=Promise.resolve();
+function dbPut(range,values){const r=QUEUE.then(()=>dbPut0(range,values));QUEUE=r.catch(()=>{});return r}
+async function dbPut0(range,values){
+  const p=pr(range),v=values[0]||[];
+  if(p.sh==='HẰNG NGÀY'){const F={2:'w',5:'trained',6:'babe',8:'cre',9:'eat',12:'note',13:'ex',15:'run',16:'km'};const o={};v.forEach((x,i)=>{const f=F[p.c1+i];if(f)o[f]=x===''?null:x});return merge('days',dk(rowDate(p.r1)),o)}
+  if(p.sh==='INBODY'){const F={1:'date',3:'score',4:'w',5:'smm',6:'fat',7:'pbf',9:'vis',10:'whr',29:'waist',30:'abd'};const o={};v.forEach((x,i)=>{const f=F[p.c1+i];if(!f)return;if(f==='date'&&typeof x==='number'){const d=new Date(Date.UTC(1899,11,30)+x*864e5);o.date=key(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}else o[f]=x===''?null:x});return merge('inbody','r'+p.r1,o)}
+  if(p.sh==='NHẬT KÝ TẬP'){const id=LOGMAP[p.r1];if(id&&v.every(x=>x===''))return rpc('gym_del',{p_token:TOKEN,p_coll:'log',p_id:id})}
+}
+async function dbApp(range,values){if(pr(range).sh!=='NHẬT KÝ TẬP')return;let t=Date.now();for(const v of values){await merge('log','l'+(t++)+Math.random().toString(36).slice(2,6),{d:v[0],v,ts:t})}}
+async function load(){
+  $('#sync').textContent='Đang tải dữ liệu…';
+  try{
+    const [d,c,ib]=await Promise.all([get(GYM,'HẰNG NGÀY!A5:Q100'),get(GYM,'CAM KẾT!A21:N40'),get(IB,'INBODY!A7:AH23')]);
+    S.rows=d.map((r,i)=>({row:i+5,date:pd(r[0]),dow:r[1]||'',w:num(r[2]),avg:num(r[3]),week:r[4]||'',trained:r[5]==='TRUE',babe:r[6]||'',cre:num(r[8]),eat:r[9]||'',note:r[12]||'',ex:r[13]||'',run:r[15]||'',km:num(r[16])})).filter(r=>r.date);
+    S.cam=c.filter(r=>/^Tuần/.test(r[0]||'')).map(r=>({wk:r[0],from:r[1],to:r[2],tap:num(r[3]),eat:num(r[5]),st:r[7]||'',fine:num(r[8]),cum:num(r[10]),bal:num(r[11]),ex:num(r[12])||0,rest:num(r[13])||0}));
+    S.tgt=ib[0];S.ib=ib.slice(3).map((r,i)=>({row:i+10,name:r[0],date:r[1],score:num(r[3]),w:num(r[4]),smm:num(r[5]),fat:num(r[6]),pbf:num(r[7]),vis:num(r[9]),whr:num(r[10])}));
+    if(cur<0){const t=key(new Date());cur=S.rows.findIndex(r=>key(r.date)===t);if(cur<0)cur=S.rows.length-1}
+    $('#sync').textContent='Đã đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+    renderAll();
+    if(!window._ready){window._ready=1;dispatchEvent(new Event('gym-ready'))}
+    else dispatchEvent(new Event('gym-day'));
+  }catch(e){$('#sync').textContent='Lỗi đọc Sheet: '+(e.code||e.message||e)+'. Bấm ⟳ để thử lại.'}
+}
+
+function weekOf(i){const r=S.rows[i];const dw=(r.date.getDay()+6)%7;const s=i-dw;return S.rows.slice(Math.max(0,s),s+7)}
+function creDose(i,trained){if(MODE==='db')return 0;const before=S.rows.slice(0,i).filter(r=>r.trained).length;if(!trained)return before<62?5:0;const n=before+1;if(n>62)return 0;return CRE.find(c=>n<=c[0])[1]}
+
+const wkNum=r=>parseInt(String(r.week).replace(/\D/g,''))||0;
+const isRest=r=>(MODE==='db'||wkNum(r)>=5)&&r.date.getDate()>=29;
+function targets(wk){const n=wkNum(wk[0]),c=S.cam.find(c=>parseInt(c.wk.replace(/\D/g,''))===n);const ex=c?c.ex:wk.filter(x=>x.ex).length,rest=c?c.rest:wk.filter(isRest).length;return{tT:Math.max(0,4-ex-rest),eT:Math.max(0,5-ex-rest),ex,rest}}
+function renderWeek(){
+  const wk=weekOf(cur),r=S.rows[cur],{tT,eT,ex,rest}=targets(wk);
+  const tap=wk.filter(x=>x.trained).length,eat=wk.filter(x=>x.eat.startsWith('✅')).length,gT=Math.max(0,tT-tap),gE=Math.max(0,eT-eat);
+  $('#wkTitle').textContent=`${r.week||'Tuần'} · ${key(wk[0].date).slice(0,5)}–${key(wk[wk.length-1].date).slice(0,5)}`;
+  const rp=$('#restPill');rp.hidden=!(rest||ex);rp.textContent=[rest?rest+' ngày nghỉ':'',ex?ex+' thẻ miễn':''].filter(Boolean).join(' · ');
+  $('#wkHead').innerHTML=(!gT&&!gE)?'<span class="gold-t">TUẦN VÀNG!</span>':`Còn ${gT?`<em>${gT} buổi tập</em>`:''}${gT&&gE?' · ':''}${gE?`<i>${gE} ngày ăn chuẩn</i>`:''}`;
+  $('#wkSub').textContent=`Mục tiêu tuần: tập ${tT} · ăn chuẩn ${eT}`+(rest?' (đã trừ ngày nghỉ 29–31)':'');
+  const plate=(x,h,on,col,id,k)=>`<g class="plate">${on?`<rect x="${x}" y="${75-h/2}" width="16" height="${h}" rx="4" fill="url(#${id})" filter="url(#gl)"/><rect x="${x+3}" y="${75-h/2+6}" width="3" height="${h-12}" rx="1.5" fill="#fff" opacity=".35"/>`:`<rect x="${x}" y="${75-h/2}" width="16" height="${h}" rx="4" fill="none" stroke="#c9c2b4" stroke-width="2" stroke-dasharray="4 4"/>`}</g>`;
+  let p='';const nl=Math.max(4,tT,tap),nr=Math.max(5,eT,eat);
+  for(let k=0;k<nl;k++)p+=plate(158-k*19,112-k*7,k<tap,'r','pr',k);
+  for(let k=0;k<nr;k++)p+=plate(226+k*19,112-k*7,k<eat,'b','pb',k);
+  $('#bar').innerHTML=`<defs><linearGradient id="pr" x1="0" x2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset="1" stop-color="#ea580c"/></linearGradient><linearGradient id="pb" x1="0" x2="1"><stop offset="0" stop-color="#d9f99d"/><stop offset="1" stop-color="#65a30d"/></linearGradient><linearGradient id="st" y1="0" y2="1"><stop offset="0" stop-color="#e9ecf2"/><stop offset=".5" stop-color="#8a909c"/><stop offset="1" stop-color="#d4d8e0"/></linearGradient><filter id="gl" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+   <ellipse cx="200" cy="140" rx="180" ry="6" fill="#000" opacity=".10"/>
+   <rect x="4" y="70" width="392" height="10" rx="5" fill="url(#st)"/><rect x="176" y="62" width="48" height="26" rx="6" fill="#2a2e37" stroke="#555b68"/>
+   <text x="200" y="80" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="14" fill="#f4f2ec">${tap+eat}/${tT+eT}</text>${p}
+   <text x="8" y="22" font-family="Barlow Condensed" font-weight="800" font-size="18" fill="#ff7a45">TẬP ${tap}/${tT}</text>
+   <text x="392" y="22" text-anchor="end" font-family="Barlow Condensed" font-weight="800" font-size="18" fill="#a3e635">ĂN CHUẨN ${eat}/${eT}</text>`;
+  const T=['T2','T3','T4','T5','T6','T7','CN'];
+  $('#days').innerHTML=wk.map((d,k)=>{const c=d.eat.startsWith('✅')?'var(--blue)':d.eat.startsWith('🟡')?'var(--yel)':d.eat.startsWith('❌')?'#a8a294':'';const i=S.rows.indexOf(d);
+    return `<div class="day${i===cur?' on':''}${isRest(d)?' rest':''}" data-i="${i}" tabindex="0">${isRest(d)?'Nghỉ':T[k]}<strong>${d.date.getDate()}</strong><span class="dots">${d.trained?'<i style="background:var(--red)"></i>':''}${c?`<i style="background:${c}"></i>`:''}</span></div>`}).join('');
+  $$('.day').forEach(el=>el.onclick=()=>{cur=+el.dataset.i;renderDay();renderWeek();dispatchEvent(new Event('gym-day'))});
+}
+function ring(){const r=S.rows[cur];const items=[D.trained||r.trained===false&&D.trained===false,!!D.eat,num($('#w').value)!=null,D.cre!=null&&D.cre!==''];const done=[!!D.babe||(!D.trained&&D.touched),!!D.eat,num($('#w').value)!=null,(D.cre!=null&&D.cre!=='')||creDose(cur,D.trained)===0].slice(0,MODE==='db'?3:4).filter(Boolean).length;const NN=MODE==='db'?3:4;
+  const C=2*Math.PI*26,seg=C/NN;let g=`<circle cx="32" cy="32" r="26" fill="none" stroke="#2b303c" stroke-width="7"/>`;
+  const cols=['#f26a21','#0e9f98','#ffc21a','#3ddc84'];for(let k=0;k<done;k++)g+=`<circle cx="32" cy="32" r="26" fill="none" stroke="${cols[k]}" stroke-width="7" stroke-dasharray="${seg-3} ${C-seg+3}" stroke-dashoffset="${-k*seg}" transform="rotate(-90 32 32)" stroke-linecap="round"/>`;
+  g+=`<text x="32" y="38" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="18" fill="#f3f1ec">${done}/${NN}</text>`;$('#ring').innerHTML=g}
+function renderDay(){
+  const r=S.rows[cur];D={touched:r.trained||!!r.eat,trained:r.trained,babe:r.babe,eat:r.eat,w:r.w??'',cre:r.cre,run:r.run,km:r.km??'',note:r.note,ex:r.ex};
+  const isToday=key(r.date)===key(new Date());
+  $('#dTitle').textContent=isToday?'Hôm nay':r.dow;$('#dSub').textContent=key(r.date);
+  const last=S.rows.slice(0,cur).reverse().find(x=>x.trained&&x.babe);$('#lastBabe').textContent=last?`Lần trước: ${last.babe} (${key(last.date).slice(0,5)})`:'';
+  const prevW=S.rows.slice(0,cur).reverse().find(x=>x.w!=null);$('#wHint').textContent=prevW?`hôm trước ${prevW.w} kg`:'';
+  $('#w').value=D.w;$('#w').placeholder=prevW?prevW.w:'';$('#note').value=D.note;$('#ex').value=D.ex;$('#km').value=D.km;
+  paint();
+}
+function paint(){
+  $$('[data-t]').forEach(b=>b.classList.toggle('sel',D.touched&&(b.dataset.t==='1')===D.trained));
+  $('#babe').style.display=D.trained?'grid':'none';$('#goTap').style.display=D.trained?'block':'none';
+  $('#babe').innerHTML=BABES.map(b=>`<button class="chip r${D.babe===b?' sel':''}" data-b="${esc(b)}">${esc(b)}<small>${esc(BABE_NAME[b]||'')}</small></button>`).join('');
+  $$('[data-b]').forEach(b=>b.onclick=()=>{D.babe=b.dataset.b;paint()});
+  $$('[data-e]').forEach(b=>b.classList.toggle('sel',b.dataset.e===D.eat));
+  const dose=creDose(cur,D.trained);$('#creHint').textContent=dose?`gợi ý ${dose} g${D.trained?' (buổi '+(S.rows.slice(0,cur).filter(r=>r.trained).length+1)+'/62)':' (ngày nghỉ)'}`:'hết chu kỳ';
+  $('#creBtn').classList.toggle('sel',D.cre!=null&&D.cre!=='');$('#cre').value=D.cre??'';$('#cre').placeholder=dose||'';
+  $$('[data-r]').forEach(b=>b.classList.toggle('sel',b.dataset.r===D.run));$('#kmBox').style.display=D.run?'flex':'none';
+  ring();
+}
+$$('[data-t]').forEach(b=>b.onclick=()=>{D.touched=true;D.trained=b.dataset.t==='1';if(!D.trained)D.babe='';if(D.cre!=null&&D.cre!=='')D.cre=creDose(cur,D.trained);paint()});
+$$('[data-e]').forEach(b=>b.onclick=()=>{D.eat=b.dataset.e;paint()});
+$$('[data-r]').forEach(b=>b.onclick=()=>{D.run=b.dataset.r;paint()});
+$$('[data-s]').forEach(b=>b.onclick=()=>{const w=$('#w');const v=num(w.value)??num(w.placeholder)??START_W;w.value=(v+ +b.dataset.s).toFixed(1);ring()});
+$('#creBtn').onclick=()=>{D.cre=(D.cre!=null&&D.cre!=='')?null:creDose(cur,D.trained);paint()};
+$('#cre').oninput=e=>{D.cre=num(e.target.value);ring()};$('#w').oninput=ring;
+$('#prev').onclick=()=>{if(cur>0){cur--;renderDay();renderWeek();dispatchEvent(new Event('gym-day'))}};
+$('#next').onclick=()=>{if(cur<S.rows.length-1){cur++;renderDay();renderWeek();dispatchEvent(new Event('gym-day'))}};
+
+$('#save').onclick=async()=>{
+  if(!mcp)return;const r=S.rows[cur].row,b=$('#save'),m=$('#msg');
+  if(D.trained&&!D.babe){m.textContent='Chọn buổi BABE đã tập nhé.';return}
+  const w=num($('#w').value),km=num($('#km').value);
+  b.disabled=true;m.textContent='Đang lưu…';
+  try{
+    const H='HẰNG NGÀY!';
+    await Promise.all([
+      put(GYM,`${H}C${r}`,[[w==null?'':w]]),
+      put(GYM,`${H}F${r}:G${r}`,[[D.trained,D.trained?D.babe:'']]),
+      put(GYM,`${H}I${r}:J${r}`,[[D.cre==null?'':D.cre,D.eat||'']]),
+      put(GYM,`${H}M${r}:N${r}`,[[$('#note').value,$('#ex').value]]),
+      put(GYM,`${H}P${r}:Q${r}`,[[D.run,D.run&&km!=null?km:'']])]);
+    m.textContent=MODE==='db'?'Đã lưu ✓':'Đã lưu vào Sheet ✓';toast('Đã lưu, tiếp tục giữ lửa nhé!');const before=$('#wkHead').textContent;await load();const gold=$('#wkHead').textContent.includes('VÀNG');boom(gold&&!before.includes('VÀNG')?160:50);
+  }catch(e){m.textContent='Chưa lưu được: '+(e.code||e.message||e)}
+  b.disabled=false;
+};
+
+function renderBody(){
+  const s=$('#wchart');const pts=S.rows.filter(r=>r.w!=null);
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!pts.length){s.innerHTML='';return}
+    const ys=pts.flatMap(r=>[r.w,r.avg??r.w]).concat(TARGET_W?[TARGET_W]:[]);const lo=Math.floor(Math.min(...ys)-.5),hi=Math.ceil(Math.max(...ys)+.5);
+    const L=34,R=10,T=10,B=24,n=Math.max(pts.length-1,1);const X=i=>L+(W-L-R)*i/n,Y=v=>T+(H-T-B)*(hi-v)/(hi-lo);
+    let g='';for(let v=lo;v<=hi;v++)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}</text>`;
+    const step=W<520?Math.ceil(pts.length/4):Math.ceil(pts.length/7);
+    pts.forEach((r,i)=>{if(i%step===0)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${key(r.date).slice(0,5)}</text>`});
+    if(TARGET_W)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(TARGET_W)}" y2="${Y(TARGET_W)}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 5"/>`;
+    g+=pts.map((r,i)=>`<circle cx="${X(i)}" cy="${Y(r.w)}" r="3" fill="var(--grey)"/>`).join('');
+    g+=`<polyline fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round" points="${pts.map((r,i)=>X(i)+','+Y(r.avg??r.w)).join(' ')}"/>`;
+    const l=pts[pts.length-1];g+=`<text x="${X(pts.length-1)-4}" y="${Y(l.avg??l.w)-10}" text-anchor="end" font-weight="700" font-size="13" fill="var(--red)">${l.avg??l.w} kg</text>`;
+    s.innerHTML=`<svg>${g}</svg>`};
+  if(!window._ro){window._ro=new ResizeObserver(draw);window._ro.observe(s)}else draw();
+  const done=S.ib.filter(x=>x.w!=null),first=done[0],last=done[done.length-1],t=S.tgt||[];
+  const K=[['Mỡ (kg)','fat',num(t[6]),-1],['Cơ xương (kg)','smm',num(t[5]),1],['Tỷ lệ mỡ (%)','pbf',num(t[7]),-1],['Cân nặng (kg)','w',num(t[4]),-1],['Điểm InBody','score',num(t[3]),1],['Mỡ nội tạng','vis',7,-1]];
+  $('#ibk').innerHTML=K.map(([n,f,g,dir])=>{const a=first?.[f],b=last?.[f];const pct=(a!=null&&b!=null&&g!=null&&g!==a)?Math.max(0,Math.min(100,(b-a)/(g-a)*100)):0;
+    return `<div class="card kpi"><div class="mut">${n}</div><div class="big">${b??'—'}</div><div class="mut">mục tiêu ${g??'—'} · bắt đầu ${a??'—'}</div><div class="prog"><i style="width:${pct}%"></i></div></div>`}).join('');
+  $('#ibk').insertAdjacentHTML('beforeend',`<div class="mut" style="grid-column:1/-1">Lần đo gần nhất: ${esc(last?.date||'—')} · ${done.length} lần đo trong chương trình</div>`);
+  const F=[['Ngày đo','d','date'],['Điểm InBody','score'],['Cân nặng (kg)','w'],['Cơ xương SMM (kg)','smm'],['Khối lượng mỡ (kg)','fat'],['Tỷ lệ mỡ PBF (%)','pbf'],['Mỡ nội tạng','vis'],['Tỷ lệ eo–hông','whr'],['Vòng eo (cm)','waist'],['Vòng bụng (cm)','abd']];
+  $('#ibf').innerHTML=F.map(([l,k,t])=>`<div><label for="ib_${k}">${l}</label><input id="ib_${k}" type="${t||'number'}" ${t?'':'inputmode="decimal" step="0.01"'}></div>`).join('');
+  $('#ib_d').valueAsDate=new Date();
+}
+$('#ibSave').onclick=async()=>{
+  const m=$('#ibMsg'),slot=S.ib.find(x=>x.w==null&&x.row>10);if(!slot){m.textContent='Hết dòng trống trong Sheet InBody.';return}
+  const g=k=>{const v=num($('#ib_'+k).value);return v==null?'':v},d=$('#ib_d').valueAsDate;
+  if(!d||g('w')===''){m.textContent='Cần ít nhất ngày đo và cân nặng.';return}
+  const dd=new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),r=slot.row;m.textContent='Đang lưu vào dòng '+r+' ('+slot.name+')…';
+  try{await Promise.all([put(IB,`INBODY!B${r}`,[[serial(dd)]]),put(IB,`INBODY!D${r}:H${r}`,[[g('score'),g('w'),g('smm'),g('fat'),g('pbf')]]),put(IB,`INBODY!J${r}:K${r}`,[[g('vis'),g('whr')]]),put(IB,`INBODY!AD${r}:AE${r}`,[[g('waist'),g('abd')]])]);
+    m.textContent='Đã lưu ✓';await load()}catch(e){m.textContent='Chưa lưu được: '+(e.code||e.message||e)}
+};
+
+function medal(label,sub,color,on){return `<svg viewBox="0 0 72 84"><path d="M22 2h10l6 20h-10zM50 2H40l-6 20h10z" fill="${on?'var(--red)':'var(--grey)'}"/><circle cx="36" cy="50" r="28" fill="${color}"/><circle cx="36" cy="50" r="22" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><text x="36" y="${sub?50:56}" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="${label.length>3?16:22}" fill="#fff">${esc(label)}</text>${sub?`<text x="36" y="66" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="12" fill="#fff">${esc(sub)}</text>`:''}</svg>`}
+const bd=(label,sub,color,on,cap)=>`<div class="bd ${on?'on':'off'}">${medal(label,sub,color,on)}${esc(cap)}</div>`;
+function renderBadges(){
+  const gold=S.cam.filter(c=>/chốt/i.test(c.st)&&c.fine===0).length;
+  let li=0;LV.forEach((l,i)=>{if(gold>=l[0])li=i});const L=LV[li],N=LV[li+1];
+  $('#lvl').innerHTML=medal(String(gold),'TUẦN',L[2],true)+`<div style="flex:1"><div class="mut">Cấp hiện tại</div><div class="big" style="font-size:36px">${L[1]}</div><div class="mut">${N?`Còn ${N[0]-gold} Tuần Vàng nữa lên ${N[1]}`:'Cấp cao nhất!'}</div><div class="prog"><i style="width:${N?(gold-L[0])/(N[0]-L[0])*100:100}%;background:${L[2]}"></i></div></div>`;
+  $('#bWeek').innerHTML=S.cam.map(c=>{const ok=/chốt/i.test(c.st)&&c.fine===0;return bd(c.wk.replace('Tuần ','T'),'',ok?'#f2b705':'#9a9ba3',ok,c.wk+(ok?' · Vàng':/chốt/i.test(c.st)?' · hụt':' · chưa xong'))}).join('');
+  if(MODE==='db'){const fw=S.rows.find(r=>r.w!=null);START_W=fw?fw.w:null}
+  const minAvg=START_W==null?0:Math.min(...S.rows.map(r=>r.avg).filter(v=>v!=null),START_W);const lost=START_W==null?0:+(START_W-minAvg).toFixed(1);
+  const W=MODE==='db'?[[1,'#b0703c'],[2,'#a9b2bd'],[3,'#f2b705'],[4,'#1f7a3a'],[5,'#4d7cff']]:[[1,'#b0703c'],[2,'#a9b2bd'],[3,'#f2b705'],[3.8,'#1f7a3a','Đích 78'],[5,'#4d7cff']];
+  $('#bWeight').innerHTML=W.map(([k,c,n])=>bd(n?'78':'-'+k,'KG',c,lost>=k,(n||'Giảm '+k+' kg')+(lost>=k?' ✓':''))).join('')+`<div class="mut" style="grid-column:1/-1">Tính theo cân trung bình 7 ngày, mốc ${MODE==='db'?(START_W==null?'lần cân đầu tiên':START_W+' kg (lần cân đầu)'):'81,8 kg (02/11)'}. Đã giảm tốt nhất ${lost} kg.</div>`;
+  const runs=S.rows.filter(r=>r.run.includes('Chạy')),tot=runs.reduce((a,r)=>a+(r.km||0),0),best=Math.max(0,...runs.map(r=>r.km||0));
+  $('#bRun').innerHTML=[bd('1st','CHẠY','#f26a21',runs.length>0,'Buổi chạy đầu'),bd('5','KM 1 LẦN','#f2b705',best>=5,'Chạy 5 km liền'),bd('10','KM 1 LẦN','#0e9f98',best>=10,'Chạy 10 km liền'),bd('21','TỔNG KM','#a9b2bd',tot>=21,'Tổng 21 km'),bd('50','TỔNG KM','#f2b705',tot>=50,'Tổng 50 km'),bd('21','KM 1 LẦN','#4d7cff',best>=21,'Sẵn sàng giải')].join('')+`<div class="mut" style="grid-column:1/-1">Đã chạy tổng ${tot.toFixed(1)} km · dài nhất ${best} km</div>`;
+  const prs=(window.TAP&&TAP.prs())||[];if(prs.length)$('#bPR').innerHTML=`<div class="badges">${prs.slice(-9).reverse().map(p=>bd(String(p.kg),'KG','#ffb300',true,p.ex+' · '+p.date.slice(0,5))).join('')}</div><div class="mut" style="margin-top:6px">Tổng ${prs.length} lần phá kỷ lục</div>`;
+  const ss=S.rows.filter(r=>r.trained).length;
+  $('#bCre').innerHTML=[bd('10','BUỔI','#b0703c',ss>=10,'10 buổi'),bd('31','BUỔI','#a9b2bd',ss>=31,'Nửa chu kỳ'),bd('62','BUỔI','#f2b705',ss>=62,'Xong chu kỳ')].join('')+`<div class="mut" style="grid-column:1/-1">Đã tập ${ss}/62 buổi</div>`;
+}
+
+function renderBet(){
+  const done=S.cam.filter(c=>/chốt/i.test(c.st)),last=done[done.length-1],now=S.cam.find(c=>!/chốt/i.test(c.st)&&c.tap!=null);
+  $('#bal').textContent=last?vnd(last.bal):'—';$('#cum').textContent=last?`Tổng đã mất ${vnd(last.cum)} (đến hết ${last.wk})`:'';
+  if(now){const tT=Math.max(0,4-now.ex-now.rest),eT=Math.max(0,5-now.ex-now.rest);$('#nowWk').innerHTML=`<div class="lbl">${esc(now.wk)} đang diễn ra <span class="mut">${esc(now.from)} – ${esc(now.to)}</span></div><div>Tập ${now.tap}/${tT} · ăn chuẩn ${now.eat}/${eT}</div>${now.rest?`<div class="mut">Đã trừ ${now.rest} ngày nghỉ 29–31</div>`:''}<div style="margin-top:6px">Nếu tuần dừng ở hôm nay: <span class="warn">phạt ${vnd(now.fine)}</span>. Còn thiếu ${Math.max(0,tT-now.tap)} buổi tập, ${Math.max(0,eT-now.eat)} ngày ăn chuẩn.</div>`}else $('#nowWk').innerHTML='<div class="mut">Chưa có tuần đang diễn ra.</div>';
+  $('#camT').innerHTML=S.cam.filter(c=>c.tap!=null).map(c=>`<tr><td>${esc(c.wk)}${/chốt/i.test(c.st)?'':' *'}</td><td>${c.tap}</td><td>${c.eat}</td><td>${vnd(c.fine)}</td><td>${vnd(c.bal)}</td></tr>`).join('');
+  $('#shotWk').innerHTML=S.cam.filter(c=>c.tap!=null).map((c,i)=>`<option value="${i}"${c===last?' selected':''}>${esc(c.wk)}</option>`).join('');
+}
+let dl=null,blob=null;
+$('#mkShot').onclick=async()=>{
+  const c=S.cam.filter(c=>c.tap!=null)[+$('#shotWk').value];if(!c)return;await document.fonts.ready;
+  const wk=S.rows.filter(r=>r.week===c.wk),avg=wk.map(r=>r.avg).filter(v=>v!=null).pop(),babes=wk.filter(r=>r.trained).map(r=>r.babe).join(', ');
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+  x.fillStyle='#121317';x.fillRect(0,0,1080,1350);x.fillStyle='#f26a21';x.fillRect(0,0,1080,16);
+  x.fillStyle='#f1efe9';x.font='800 96px "Barlow Condensed"';x.fillText(c.wk.toUpperCase(),80,170);
+  x.font='500 38px "Be Vietnam Pro"';x.fillStyle='#9a9ba3';x.fillText(`${c.from} – ${c.to}`,80,230);
+  const okT=c.tap>=4,okE=c.eat>=5;const line=(y,lbl,val,ok,col)=>{x.fillStyle=col;x.fillRect(80,y-70,14,90);x.fillStyle='#9a9ba3';x.font='500 36px "Be Vietnam Pro"';x.fillText(lbl,120,y-30);x.fillStyle='#f1efe9';x.font='800 72px "Barlow Condensed"';x.fillText(val,120,y+30);x.fillStyle=ok?'#4cc274':'#f2b705';x.font='700 40px "Be Vietnam Pro"';x.textAlign='right';x.fillText(ok?'ĐẠT':'HỤT',1000,y+20);x.textAlign='left'};
+  line(380,'Buổi tập',`${c.tap}/4`,okT,'#f26a21');line(540,'Ngày ăn đúng plan',`${c.eat}/5`,okE,'#2cc7b8');
+  line(700,'Cân trung bình cuối tuần',avg?avg+' kg':'—',true,'#f2b705');
+  x.fillStyle='#9a9ba3';x.font='400 30px "Be Vietnam Pro"';x.fillText((babes||'—').slice(0,60),80,790);
+  x.fillStyle='#1c1e24';x.fillRect(80,850,920,300);x.fillStyle='#9a9ba3';x.font='500 34px "Be Vietnam Pro"';
+  x.fillText('Phạt tuần này',120,920);x.fillText('Số dư mỗi bạn',120,1050);x.fillStyle='#f1efe9';x.font='800 60px "Barlow Condensed"';
+  x.fillText(vnd(c.fine),120,985);x.fillText(vnd(c.bal),120,1115);
+  x.fillStyle='#f1efe9';x.font='800 48px "Barlow Condensed"';x.fillText('GYM SIÊU NHẨM · '+(UNAME||'').toUpperCase(),80,1260);
+  const url=cv.toDataURL('image/png');$('#shot').src=url;$('#shot').style.display='block';
+  blob=await new Promise(r=>cv.toBlob(r,'image/png'));$('#dl').hidden=!dl;$('#shotHint').textContent=dl?'':'Nhấn giữ vào ảnh để lưu về máy.';
+};
+$('#dl').onclick=async()=>{try{await dl.save({filename:'tong-ket-'+$('#shotWk').selectedOptions[0].text.replace(' ','-')+'.png',data:blob})}catch(e){$('#shotHint').textContent='Không tải được, nhấn giữ vào ảnh để lưu.'}};
+
+function boom(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('#fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#f26a21','#0e9f98','#ffc21a','#3ddc84','#fff'],P=Array.from({length:n},()=>({x:innerWidth/2,y:innerHeight*.7,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,s:Math.random()*6+4,c:cols[Math.random()*5|0],r:Math.random()*6}));let t=0;
+  const f=()=>{x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.5;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++t<90)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)};f()}
+
+function renderOverview(){
+  if(!S.rows.length)return;const h=new Date().getHours();
+  $('#greet').textContent=h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
+  $('#ovName').textContent=UNAME||$('#uname').textContent;
+  const ti=S.rows.findIndex(r=>key(r.date)===key(new Date())),r=S.rows[ti>=0?ti:cur];
+  const items=[r.trained||(r.eat!==''),!!r.eat,r.w!=null];const done=items.filter(Boolean).length,left=3-done,pct=Math.round(done/3*100);
+  $('#ovLeft').innerHTML=left?`Còn <b>${left}</b> việc nữa là trọn ngày.`:'Trọn ngày rồi, giữ vững nhé!';
+  const C=2*Math.PI*56;$('#ovRing').innerHTML=`<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ff6b3d"/></linearGradient></defs><circle cx="70" cy="70" r="56" fill="none" stroke="#252a35" stroke-width="12"/><circle cx="70" cy="70" r="56" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 70 70)" class="arc"/><text x="70" y="72" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="38" fill="#f5f3ee" class="cnt-up" data-to="${pct}" data-suf="%">${pct}%</text><text x="70" y="94" text-anchor="middle" font-size="11" fill="#9aa0ad">${done}/3 việc hôm nay</text>`;
+  const weeks=S.cam.filter(c=>/chốt/i.test(c.st));let streak=0,best=0;weeks.forEach(c=>{if(c.fine===0){streak++;best=Math.max(best,streak)}else streak=0});
+  const gold=weeks.filter(c=>c.fine===0).length,fw=S.rows.find(x=>x.w!=null),lw=[...S.rows].reverse().find(x=>x.avg!=null);
+  const chips=[`<span class="ochip">${gold} Tuần Vàng</span>`,`<span class="ochip">Chuỗi ${streak} tuần · kỷ lục ${best}</span>`];
+  chips[1]=`<span class="ochip fire"><svg viewBox="0 0 24 24" class="flame"><path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1.5-.6-2.4-1-3 2.4 1 4 3.4 4 6.5A6 6 0 0 1 6 14.5C6 9 11 7 12 2z" fill="url(#fl)"/><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs></svg>Chuỗi ${streak} tuần · kỷ lục ${best}</span>`;
+  if(fw&&lw)chips.push(`<span class="ochip">${(lw.avg-fw.w)<=0?'Đã giảm':'Đã tăng'} ${Math.abs(lw.avg-fw.w).toFixed(1)} kg</span>`);
+  if(left)chips.push(`<span class="ochip hot">Hôm nay đang chờ bạn</span>`);
+  $('#ovChips').innerHTML=chips.join('');
+  const st=S.rows[0].date,today=new Date();today.setHours(0,0,0,0);const dn=Math.max(1,Math.floor((today-st)/864e5)+1);
+  $('#jDay').textContent=Math.min(dn,90);$('#jDay').dataset.to=Math.min(dn,90);$('#jDay').classList.add('cnt-up');$('#jPhase').textContent=`Ngày ${dn} · giai đoạn ${dn<=30?'Xây nền':dn<=60?'Tăng tốc':'Về đích'}`;
+  const past=S.rows.slice(0,Math.min(dn-1,90)),good=past.filter(x=>x.trained||String(x.eat).startsWith('✅')).length;
+  $('#jSub').textContent=`${past.filter(x=>x.trained&&String(x.eat).startsWith('✅')).length} ngày trọn vẹn · ${good}/${past.length} ngày có tập hoặc ăn chuẩn`;
+  renderCal();
+  if(0)$('#g90').innerHTML=Array.from({length:90},(_,i)=>{const x=S.rows[i];if(!x)return '<i></i>';const d=Math.floor((x.date-st)/864e5)+1;let c='';
+    const T=x.trained,E=String(x.eat).startsWith('✅'),k=T&&E?'f':T?'t':E?'e':'';
+    if(d<dn)c=k||(isRest(x)?'r':'m');else if(d===dn)c=(k||(isRest(x)?'r':''))+' now';else c=isRest(x)?'r':'';
+    return `<i class="${c}" style="--i:${i}" title="${key(x.date)}"></i>`}).join('');
+  countUp();
+}
+$('#fab').onclick=()=>{location.hash='#hom-nay';const t=S.rows.findIndex(r=>key(r.date)===key(new Date()));if(t>=0&&t!==cur){cur=t;renderDay();renderWeek()}$('#fillAnchor').scrollIntoView({behavior:'smooth',block:'center'})};
+
+let CALM=null;
+function renderCal(){
+  const today=new Date();today.setHours(0,0,0,0);if(!CALM)CALM=new Date(today.getFullYear(),today.getMonth(),1);
+  const y=CALM.getFullYear(),m=CALM.getMonth();$('#calTitle').textContent=`Tháng ${m+1}/${y}`;
+  const byKey={};S.rows.forEach(r=>byKey[key(r.date)]=r);
+  const first=new Date(y,m,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+  const last=new Date(y,m+1,0);let h=['T2','T3','T4','T5','T6','T7','CN','Tuần'].map(x=>`<span class="ch">${x}</span>`).join('');
+  for(let w=new Date(start);w<=last;w.setDate(w.getDate()+7)){
+    const wk=[];
+    for(let i=0;i<7;i++){const d=new Date(w);d.setDate(w.getDate()+i);const x=byKey[key(d)],inM=d.getMonth()===m;let c='';
+      if(x){const T=x.trained,E=String(x.eat).startsWith('✅'),k=T&&E?'f':T?'t':E?'e':'';
+        if(d<today)c=k||(isRest(x)?'r':'m');else if(+d===+today)c=(k||(isRest(x)?'r':''))+' now';else c=isRest(x)?'r':''}
+      else if(d.getDate()>=29)c='r';
+      if(x)wk.push(x);
+      h+=`<i class="${c}${inM?'':' out'}" title="${key(d)}"><span>${d.getDate()}</span></i>`}
+    let sum='<em class="ws"></em>';
+    if(wk.length){const tg=targets(wk),tap=wk.filter(x=>x.trained).length,eat=wk.filter(x=>String(x.eat).startsWith('✅')).length,ok=tap>=tg.tT&&eat>=tg.eT;
+      const end=new Date(w);end.setDate(w.getDate()+6);const done=end<today;
+      const fut=new Date(w)>today;sum=fut?`<em class="ws fut"><b class="wt">–/${tg.tT}</b><b class="we">–/${tg.eT}</b></em>`:`<em class="ws${ok?' gold':done?' miss':''}"><b class="wt">${tap}/${tg.tT}</b><b class="we">${eat}/${tg.eT}</b>${ok?'<small>VÀNG</small>':''}</em>`}
+    h+=sum}
+  $('#cal').innerHTML=h;
+}
+$('#calPrev').onclick=()=>{CALM=new Date(CALM.getFullYear(),CALM.getMonth()-1,1);renderCal()};
+$('#calNext').onclick=()=>{CALM=new Date(CALM.getFullYear(),CALM.getMonth()+1,1);renderCal()};
+function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;$$('.cnt-up').forEach(el=>{const to=+el.dataset.to||0,suf=el.dataset.suf||'';if(el._done===to)return;el._done=to;const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/900),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=v+suf;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.remove('show');void t.offsetWidth;t.classList.add('show')}
+function renderAll(){if(!S.rows.length)return;renderOverview();renderWeek();renderDay();renderBody();renderBadges();renderBet()}
+function route(){const v=(location.hash||'#hom-nay').slice(1);const ok=$$('section').some(s=>s.id===v)?v:'hom-nay';document.body.classList.toggle('on-home',ok==='hom-nay');$$('section').forEach(s=>s.classList.toggle('on',s.id===ok));$$('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));if(ok==='co-the')renderBody&&S.rows.length&&renderBody();if(ok==='quan-ly'&&TOKEN)loadMem()}
+window.GYM={toast:m=>toast(m),mode:()=>MODE,getPlan:async()=>{const p=(await all('plan')).find(d=>d.id==='me');return p||null},savePlan:o=>merge('plan','me',o),setSessions:n=>{BABES.length=0;BABES.push(...n);if(S.rows.length)renderDay()},get:r=>get(GYM_ID,r),put:(r,v)=>put(GYM_ID,r,v),append:(r,v)=>app(GYM_ID,r,v),dateKey:()=>S.rows[cur]?key(S.rows[cur].date):key(new Date()),dayBabe:()=>S.rows[cur]&&S.rows[cur].babe,badges:()=>renderBadges(),boom:n=>boom(n),
+  markTrained:async(dk,b)=>{const r=S.rows.find(x=>key(x.date)===dk);if(!r||(r.trained&&r.babe))return;try{await put(GYM_ID,`HẰNG NGÀY!F${r.row}:G${r.row}`,[[true,b]]);await load()}catch(e){}}};
+const GYM_ID=GYM;
+addEventListener('hashchange',route);route();
+$('#reload').onclick=()=>mcp&&load();
+(async()=>{
+  dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove()}};
+  MODE='db';mcp={};document.body.classList.add('guest');TARGET_W=null;$('#save').textContent='LƯU';
+  try{TOKEN=localStorage.getItem('gym_token');UNAME=localStorage.getItem('gym_name')||''}catch(e){}
+  if(DEMO&&TOKEN&&!TOKEN.startsWith('demo-'))TOKEN=null;
+  if(!TOKEN){showLogin();if(DEMO){$('#lgName').value='Thầy Long';$('#lgPin').value='1234';$('#lgMsg').textContent='Bản demo dữ liệu mẫu: bấm Đăng nhập (hoặc Minh Anh / 1111 để xem tài khoản thành viên).'}return}
+  try{if(localStorage.getItem('gym_admin'))document.body.classList.add('isadmin')}catch(e){}
+  $('#uname').textContent=UNAME.toUpperCase();
+  load();
+})();
+}
+</script>
+<script src="tap.js"></script>
+</body>
+</html>
