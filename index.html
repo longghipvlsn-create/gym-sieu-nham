@@ -342,7 +342,7 @@ section.on>.card:nth-of-type(2){animation-delay:.06s}section.on>.card:nth-of-typ
 <div id="login" hidden><div class="lg">
   <h1>GYM <span>SIÊU NHẨM</span></h1><div class="mut" style="margin:6px 0 16px">Theo dõi tập luyện, ăn uống và tăng cơ giảm mỡ mỗi ngày</div>
   <form id="lgf"><label class="mut" for="lgName">Họ tên</label><input id="lgName" autocomplete="off" required placeholder="Gõ tên, VD: Long"><div class="names" id="names"></div>
-  <label class="mut" for="lgPin" style="display:block;margin-top:10px">Mã PIN (4–6 số)</label><input id="lgPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="current-password" required>
+  <label class="mut" for="lgPin" style="display:block;margin-top:10px">Mã PIN (4–8 số)</label><input id="lgPin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="current-password" required>
   <button class="save" id="lgBtn" type="submit">ĐĂNG NHẬP</button><div class="msg" id="lgMsg"></div></form>
   <div class="mut" style="font-size:13px">Chưa có tài khoản hoặc quên PIN? Nhắn thầy Long để được cấp.</div>
 </div></div>
@@ -421,7 +421,7 @@ document.addEventListener('input',e=>{if(e.target.id==='lgName')renderNames()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nm]');if(!b)return;$('#lgName').value=b.dataset.nm;renderNames();$('#lgPin').focus()});
 function showLogin(msg){$('#login').hidden=false;if(msg)$('#lgMsg').textContent=msg;loadNames()}
 document.addEventListener('submit',async e=>{if(e.target.id!=='lgf')return;e.preventDefault();const n=$('#lgName').value.trim(),p=$('#lgPin').value.trim(),m=$('#lgMsg');
-  if(!/^\d{4,6}$/.test(p)){m.textContent='Mã PIN phải gồm 4–6 chữ số';return}
+  if(!/^\d{4,8}$/.test(p)){m.textContent='Mã PIN phải gồm 4–8 chữ số';return}
   m.textContent='Đang xử lý…';$('#lgBtn').disabled=true;
   try{const r=await rpc('gym_login',{p_name:n,p_pin:p});if(r&&r.error)throw new Error(r.error);TOKEN=r.token;UNAME=r.name;try{localStorage.setItem('gym_token',TOKEN);localStorage.setItem('gym_name',UNAME);localStorage.setItem('gym_admin',r.is_admin?'1':'')}catch(x){}location.reload()}
   catch(err){m.textContent=err.message}$('#lgBtn').disabled=false});
