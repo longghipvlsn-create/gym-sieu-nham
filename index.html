@@ -203,7 +203,7 @@ section.on>.card:nth-of-type(2){animation-delay:.06s}section.on>.card:nth-of-typ
 .cal .ws small{font:800 9px "Be Vietnam Pro";letter-spacing:.5px;color:#3a1a00;background:var(--gold);border-radius:4px;padding:0 4px;margin-top:1px}
 .cal .ws.gold{border-color:#ffb020;box-shadow:0 0 12px rgba(255,176,32,.35)}.cal .ws.miss{border-color:#6b3238}.cal .ws.fut{opacity:.45}
 @media(max-width:420px){.cal{grid-template-columns:repeat(7,minmax(0,1fr)) 46px;gap:4px}.cal i span{font-size:11px;left:4px;top:2px}}
-.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.names .nm{flex:0 0 auto;min-height:40px;padding:6px 12px;font-size:14px}</style>
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.names .nm{flex:0 0 auto;min-height:40px;padding:6px 12px;font-size:14px}.guest-only{display:none}.guest .guest-only{display:block}</style>
 </head>
 <body>
 <div class="app">
@@ -296,6 +296,8 @@ section.on>.card:nth-of-type(2){animation-delay:.06s}section.on>.card:nth-of-typ
     <h2>Cân nặng mỗi sáng</h2>
     <div class="card"><div class="fig" id="wchart"></div><div class="mut">Chấm: cân từng ngày · Đường: trung bình 7 ngày<span class="own"> · Nét đứt: mục tiêu 78 kg</span></div></div>
     <h2>InBody<span class="own"> so với mục tiêu 31/01/2027</span></h2>
+    <div class="card guest-only"><details id="goalBox"><summary>Mục tiêu của tôi</summary>
+      <div class="grid2" id="goalF"></div><button class="save" id="goalSave" style="background:linear-gradient(135deg,#d9f99d,#84cc16)!important;color:#1a2e05">LƯU MỤC TIÊU</button><div class="msg" id="goalMsg"></div></details></div>
     <div class="kpis" id="ibk"></div>
     <div class="card"><details><summary>Nhập lần đo InBody mới</summary>
       <div class="grid2" id="ibf"></div>
@@ -403,7 +405,7 @@ async function demoRpc(fn,a){await new Promise(r=>setTimeout(r,120));const k=(a.
   if(fn==='gym_set'){DM.docs[c][a.p_id]={...(DM.docs[c][a.p_id]||{}),...a.p_data};return null}
   if(fn==='gym_del'){delete DM.docs[c][a.p_id];return null}
 }
-let TOKEN=null,UNAME='';
+let TOKEN=null,UNAME='',GOALS={};
 async function rpc(fn,args){
   if(DEMO)return demoRpc(fn,args);
   if(SB_URL.includes('YOUR-PROJECT'))throw new Error('Chưa điền SB_URL và SB_KEY trong index.html');
@@ -461,7 +463,7 @@ async function dbGet(range){
       const tap=rs.filter(x=>x[5]==='TRUE').length,eat=rs.filter(x=>String(x[9]).startsWith('✅')).length,miss=Math.max(0,4-ex-rest-tap)+Math.max(0,5-ex-rest-eat);
       return[wk,rs[0][0],rs[rs.length-1][0],tap,'',eat,'',today>to?'Đã chốt':today>=from?'Đang diễn ra':'Chưa đến',miss?1:0,'','','',ex,rest]}).filter(r=>r[7]!=='Chưa đến');
   }
-  if(p.sh==='INBODY'){const ib={};(await all('inbody')).forEach(d=>ib[d.id]=d);const out=[[],[],[]];
+  if(p.sh==='INBODY'){const ib={};(await all('inbody')).forEach(d=>ib[d.id]=d);const G=(await all('plan')).find(d=>d.id==='goals')||{};GOALS=G;TARGET_W=num(G.w);const out=[['MỤC TIÊU',G.date||'','',G.score??'',G.w??'',G.smm??'',G.fat??'',G.pbf??'','',G.vis??''],[],[]];
     for(let r=10;r<=23;r++){const x=ib['r'+r];out.push(x?[r===10?'Lần đo đầu':'Lần đo',x.date||'','',x.score??'',x.w??'',x.smm??'',x.fat??'',x.pbf??'','',x.vis??'',x.whr??'']:[r===10?'Lần đo đầu':'Lần đo'])}return out}
   if(p.sh==='NHẬT KÝ TẬP'){const L=(await all('log')).sort((a,b)=>(pd(a.d)-pd(b.d))||((a.ts||0)-(b.ts||0)));LOGMAP={};
     return L.map((x,i)=>{LOGMAP[i+2]=x.id;return x.v||[]})}
@@ -585,7 +587,7 @@ function renderBody(){
     s.innerHTML=`<svg>${g}</svg>`};
   if(!window._ro){window._ro=new ResizeObserver(draw);window._ro.observe(s)}else draw();
   const done=S.ib.filter(x=>x.w!=null),first=done[0],last=done[done.length-1],t=S.tgt||[];
-  const K=[['Mỡ (kg)','fat',num(t[6]),-1],['Cơ xương (kg)','smm',num(t[5]),1],['Tỷ lệ mỡ (%)','pbf',num(t[7]),-1],['Cân nặng (kg)','w',num(t[4]),-1],['Điểm InBody','score',num(t[3]),1],['Mỡ nội tạng','vis',7,-1]];
+  const K=[['Mỡ (kg)','fat',num(t[6]),-1],['Cơ xương (kg)','smm',num(t[5]),1],['Tỷ lệ mỡ (%)','pbf',num(t[7]),-1],['Cân nặng (kg)','w',num(t[4]),-1],['Điểm InBody','score',num(t[3]),1],['Mỡ nội tạng','vis',num(t[9])??(MODE==='db'?null:7),-1]];
   $('#ibk').innerHTML=K.map(([n,f,g,dir])=>{const a=first?.[f],b=last?.[f];const pct=(a!=null&&b!=null&&g!=null&&g!==a)?Math.max(0,Math.min(100,(b-a)/(g-a)*100)):0;
     return `<div class="card kpi"><div class="mut">${n}</div><div class="big">${b??'—'}</div><div class="mut">mục tiêu ${g??'—'} · bắt đầu ${a??'—'}</div><div class="prog"><i style="width:${pct}%"></i></div></div>`}).join('');
   $('#ibk').insertAdjacentHTML('beforeend',`<div class="mut" style="grid-column:1/-1">Lần đo gần nhất: ${esc(last?.date||'—')} · ${done.length} lần đo trong chương trình</div>`);
@@ -704,9 +706,14 @@ function renderCal(){
 }
 $('#calPrev').onclick=()=>{CALM=new Date(CALM.getFullYear(),CALM.getMonth()-1,1);renderCal()};
 $('#calNext').onclick=()=>{CALM=new Date(CALM.getFullYear(),CALM.getMonth()+1,1);renderCal()};
+
+const GF=[['date','Đạt trước ngày (dd/mm/yyyy)','text'],['w','Cân nặng (kg)'],['fat','Khối lượng mỡ (kg)'],['smm','Cơ xương (kg)'],['pbf','Tỷ lệ mỡ (%)'],['score','Điểm InBody'],['vis','Mỡ nội tạng']];
+function renderGoals(){if(MODE!=='db')return;$('#goalF').innerHTML=GF.map(([k,l,t])=>`<div><label for="g_${k}">${l}</label><input id="g_${k}" ${t?'':'inputmode="decimal"'} value="${esc(GOALS[k]??'')}"></div>`).join('')}
+$('#goalSave').onclick=async()=>{const o={};GF.forEach(([k,,t])=>{const v=$('#g_'+k).value.trim();o[k]=t?v:(num(v.replace(',','.')))});const m=$('#goalMsg');m.textContent='Đang lưu…';
+  try{await merge('plan','goals',o);m.textContent='Đã lưu mục tiêu ✓';toast('Đã đặt mục tiêu, chiến thôi!');await load()}catch(e){m.textContent='Chưa lưu được: '+e.message}};
 function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;$$('.cnt-up').forEach(el=>{const to=+el.dataset.to||0,suf=el.dataset.suf||'';if(el._done===to)return;el._done=to;const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/900),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=v+suf;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.remove('show');void t.offsetWidth;t.classList.add('show')}
-function renderAll(){if(!S.rows.length)return;renderOverview();renderWeek();renderDay();renderBody();renderBadges();renderBet()}
+function renderAll(){if(!S.rows.length)return;renderOverview();renderGoals();renderWeek();renderDay();renderBody();renderBadges();renderBet()}
 function route(){const v=(location.hash||'#hom-nay').slice(1);const ok=$$('section').some(s=>s.id===v)?v:'hom-nay';document.body.classList.toggle('on-home',ok==='hom-nay');$$('section').forEach(s=>s.classList.toggle('on',s.id===ok));$$('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));if(ok==='co-the')renderBody&&S.rows.length&&renderBody();if(ok==='quan-ly'&&TOKEN)loadMem()}
 window.GYM={toast:m=>toast(m),mode:()=>MODE,getPlan:async()=>{const p=(await all('plan')).find(d=>d.id==='me');return p||null},savePlan:o=>merge('plan','me',o),setSessions:n=>{BABES.length=0;BABES.push(...n);if(S.rows.length)renderDay()},get:r=>get(GYM_ID,r),put:(r,v)=>put(GYM_ID,r,v),append:(r,v)=>app(GYM_ID,r,v),dateKey:()=>S.rows[cur]?key(S.rows[cur].date):key(new Date()),dayBabe:()=>S.rows[cur]&&S.rows[cur].babe,badges:()=>renderBadges(),boom:n=>boom(n),
   markTrained:async(dk,b)=>{const r=S.rows.find(x=>key(x.date)===dk);if(!r||(r.trained&&r.babe))return;try{await put(GYM_ID,`HẰNG NGÀY!F${r.row}:G${r.row}`,[[true,b]]);await load()}catch(e){}}};
