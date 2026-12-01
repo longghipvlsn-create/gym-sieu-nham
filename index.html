@@ -457,7 +457,7 @@ async function dbGet(range){
     rows.forEach((r,i)=>{const ws=rows.slice(Math.max(0,i-6),i+1).map(x=>num(x[2])).filter(v=>v!=null);if(num(r[2])!=null&&ws.length)r[3]=(ws.reduce((a,b)=>a+b,0)/ws.length).toFixed(1)});
     if(p.sh==='HẰNG NGÀY')return rows;
     const W={};rows.forEach(r=>{(W[r[4]]=W[r[4]]||[]).push(r)});const today=new Date();today.setHours(0,0,0,0);
-    return Object.entries(W).map(([wk,rs])=>{const from=pd(rs[0][0]),to=pd(rs[rs.length-1][0]);const ex=rs.filter(x=>x[13]).length,rest=rs.filter(x=>pd(x[0]).getDate()>=29).length;
+    return Object.entries(W).map(([wk,rs])=>{const from=pd(rs[0][0]),to=pd(rs[rs.length-1][0]);const ex=rs.filter(x=>x[13]).length,rest=rs.filter(x=>pd(x[0]).getDate()>=29&&pd(x[0])>=new Date(2026,10,30)).length;
       const tap=rs.filter(x=>x[5]==='TRUE').length,eat=rs.filter(x=>String(x[9]).startsWith('✅')).length,miss=Math.max(0,4-ex-rest-tap)+Math.max(0,5-ex-rest-eat);
       return[wk,rs[0][0],rs[rs.length-1][0],tap,'',eat,'',today>to?'Đã chốt':today>=from?'Đang diễn ra':'Chưa đến',miss?1:0,'','','',ex,rest]}).filter(r=>r[7]!=='Chưa đến');
   }
@@ -495,7 +495,7 @@ function weekOf(i){const r=S.rows[i];const dw=(r.date.getDay()+6)%7;const s=i-dw
 function creDose(i,trained){if(MODE==='db')return 0;const before=S.rows.slice(0,i).filter(r=>r.trained).length;if(!trained)return before<62?5:0;const n=before+1;if(n>62)return 0;return CRE.find(c=>n<=c[0])[1]}
 
 const wkNum=r=>parseInt(String(r.week).replace(/\D/g,''))||0;
-const isRest=r=>(MODE==='db'||wkNum(r)>=5)&&r.date.getDate()>=29;
+const RULE_FROM=new Date(2026,10,30);const isRest=r=>(MODE==='db'?r.date>=RULE_FROM:wkNum(r)>=5)&&r.date.getDate()>=29;
 function targets(wk){const n=wkNum(wk[0]),c=S.cam.find(c=>parseInt(c.wk.replace(/\D/g,''))===n);const ex=c?c.ex:wk.filter(x=>x.ex).length,rest=c?c.rest:wk.filter(isRest).length;return{tT:Math.max(0,4-ex-rest),eT:Math.max(0,5-ex-rest),ex,rest}}
 function renderWeek(){
   const wk=weekOf(cur),r=S.rows[cur],{tT,eT,ex,rest}=targets(wk);
@@ -692,7 +692,7 @@ function renderCal(){
     for(let i=0;i<7;i++){const d=new Date(w);d.setDate(w.getDate()+i);const x=byKey[key(d)],inM=d.getMonth()===m;let c='';
       if(x){const T=x.trained,E=String(x.eat).startsWith('✅'),k=T&&E?'f':T?'t':E?'e':'';
         if(d<today)c=k||(isRest(x)?'r':'m');else if(+d===+today)c=(k||(isRest(x)?'r':''))+' now';else c=isRest(x)?'r':''}
-      else if(d.getDate()>=29)c='r';
+      else if(d.getDate()>=29&&d>=new Date(2026,10,30))c='r';
       if(x)wk.push(x);
       h+=`<i class="${c}${inM?'':' out'}" title="${key(d)}"><span>${d.getDate()}</span></i>`}
     let sum='<em class="ws"></em>';
