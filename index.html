@@ -304,7 +304,7 @@ section.on>.card:nth-of-type(2){animation-delay:.06s}section.on>.card:nth-of-typ
     <div class="card"><div class="fig" id="wchart"></div><div class="mut">Chấm: cân từng ngày · Đường: trung bình 7 ngày<span class="own"> · Nét đứt: mục tiêu 78 kg</span></div></div>
     <h2>InBody<span class="own"> so với mục tiêu 31/01/2027</span></h2>
     <div class="card guest-only"><details id="goalBox"><summary>Mục tiêu của tôi</summary>
-      <div class="grid2" id="goalF"></div><button class="save" id="goalSave" style="background:linear-gradient(135deg,#d9f99d,#84cc16)!important;color:#1a2e05">LƯU MỤC TIÊU</button><div class="msg" id="goalMsg"></div></details></div>
+      <p class="mut" style="margin:0 0 8px;font-size:13px">Chỉ số nào chưa đo được thì để trống, đo xong điền sau.</p><div class="grid2" id="goalF"></div><button class="save" id="goalSave" style="background:linear-gradient(135deg,#d9f99d,#84cc16)!important;color:#1a2e05">LƯU MỤC TIÊU</button><div class="msg" id="goalMsg"></div></details></div>
     <div class="kpis" id="ibk"></div>
     <div class="card"><details><summary>Nhập lần đo InBody mới</summary>
       <div class="grid2" id="ibf"></div>
@@ -348,6 +348,7 @@ section.on>.card:nth-of-type(2){animation-delay:.06s}section.on>.card:nth-of-typ
 <div id="ob" hidden role="dialog" aria-label="Hướng dẫn bắt đầu"><div class="ob-card">
   <div class="ob-dots" id="obDots"></div><div id="obBody"></div><div class="msg" id="obMsg"></div>
   <div class="row" style="margin-top:6px"><button class="chip" id="obBack">Quay lại</button><button class="save" id="obNext" style="flex:2;margin:0">TIẾP TỤC</button></div>
+  <button class="chip" id="obLater" hidden style="width:100%;margin-top:8px">Chưa đo được, bỏ qua bước này →</button>
   <button class="ob-skip" id="obSkip">Bỏ qua hướng dẫn</button>
 </div></div>
 <button class="fab" id="fab">Điền hôm nay</button>
@@ -728,12 +729,12 @@ $('#goalSave').onclick=async()=>{const o={};GF.forEach(([k,,t])=>{const v=$('#g_
 let OBI=0;const OBD={};
 const OBS=[
  {t:'Chào mừng đến Gym Siêu Nhẩm',b:()=>`<div class="ob-hero"><svg viewBox="0 0 64 40" width="96" height="60"><defs><linearGradient id="obg" x1="0" x2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ff7a45"/></linearGradient></defs><rect x="4" y="18" width="56" height="4" rx="2" fill="#9ca3af"/><rect x="8" y="6" width="7" height="28" rx="2" fill="url(#obg)"/><rect x="16" y="10" width="5" height="20" rx="2" fill="url(#obg)"/><rect x="49" y="6" width="7" height="28" rx="2" fill="url(#obg)"/><rect x="43" y="10" width="5" height="20" rx="2" fill="url(#obg)"/></svg></div><p>Mỗi ngày chỉ cần <b>1 phút</b>: tick đi tập, ăn uống, cân nặng. App tự tính tuần, huy hiệu và tiến độ tới mục tiêu của ${esc(UNAME||'bạn')}.</p><p class="mut">3 bước thiết lập ngắn: mục tiêu, mốc hiện tại, lịch tập.</p>`},
- {t:'1. Mục tiêu và thời hạn',b:()=>`<p class="mut">Muốn đạt gì, trước ngày nào? Chưa rõ thì điền cân nặng và ngày là đủ, sửa lại được ở tab Cơ thể.</p>
+ {t:'1. Mục tiêu và thời hạn',skip:1,b:()=>`<p class="mut">Muốn đạt gì, trước ngày nào? Chưa đo được thì bấm <b>bỏ qua</b> bên dưới, điền sau ở tab Cơ thể.</p>
    <div class="grid2"><div><label for="ob_date">Đạt trước ngày</label><input id="ob_date" type="date"></div><div><label for="ob_w">Cân nặng mục tiêu (kg)</label><input id="ob_w" inputmode="decimal"></div>
    <div><label for="ob_fat">Mỡ mục tiêu (kg)</label><input id="ob_fat" inputmode="decimal" placeholder="không bắt buộc"></div><div><label for="ob_smm">Cơ xương mục tiêu (kg)</label><input id="ob_smm" inputmode="decimal" placeholder="không bắt buộc"></div></div>`,
   save:async()=>{const dv=$('#ob_date').value,w=num($('#ob_w').value.replace(',','.'));if(!dv&&w==null)return;const [y,m,d]=dv?dv.split('-'):[];
     await merge('plan','goals',{date:dv?`${d}/${m}/${y}`:'',w,fat:num($('#ob_fat').value.replace(',','.')),smm:num($('#ob_smm').value.replace(',','.'))})}},
- {t:'2. Mốc hiện tại',b:()=>`<p class="mut">Cân sáng nay để làm mốc bắt đầu. Có tờ đo InBody thì chụp gửi thầy Long để điền đủ chỉ số, hoặc tự nhập ở tab Cơ thể.</p>
+ {t:'2. Mốc hiện tại',skip:1,b:()=>`<p class="mut">Cân sáng nay để làm mốc bắt đầu. Có tờ đo InBody thì chụp gửi thầy Long để điền đủ chỉ số, hoặc tự nhập ở tab Cơ thể. Chưa có cân thì bấm <b>bỏ qua</b>.</p>
    <label for="ob_now">Cân nặng sáng nay (kg)</label><input id="ob_now" inputmode="decimal" style="font:800 28px 'Barlow Condensed';text-align:center">`,
   save:async()=>{const w=num($('#ob_now').value.replace(',','.'));if(w==null)return;const t=new Date();await merge('days',dk(t),{w})}},
  {t:'3. Lịch tập',b:()=>`<p class="mut">Chọn cách tập. Đổi lại lúc nào cũng được ở tab Tập → "Lịch tập của tôi".</p>
@@ -746,13 +747,14 @@ const OBS=[
    <li><b>Cài như app:</b> iPhone: Safari → Chia sẻ → Thêm vào MH chính. Android: Chrome → ⋮ → Thêm vào màn hình chính.</li></ol>`}
 ];
 function renderOB(){const st=OBS[OBI];$('#obDots').innerHTML=OBS.map((_,i)=>`<i class="${i<=OBI?'on':''}"></i>`).join('');
-  $('#obBody').innerHTML=`<h2 style="margin:6px 0 10px">${st.t}</h2>${st.b()}`;$('#obBack').style.visibility=OBI?'visible':'hidden';$('#obNext').textContent=OBI===OBS.length-1?'BẮT ĐẦU THÔI':'TIẾP TỤC';$('#obMsg').textContent='';
+  $('#obBody').innerHTML=`<h2 style="margin:6px 0 10px">${st.t}</h2>${st.b()}`;$('#obBack').style.visibility=OBI?'visible':'hidden';$('#obNext').textContent=OBI===OBS.length-1?'BẮT ĐẦU THÔI':'TIẾP TỤC';$('#obMsg').textContent='';$('#obLater').hidden=!st.skip;
   if(OBI===1&&GOALS){if(GOALS.w!=null)$('#ob_w').value=GOALS.w;if(GOALS.fat!=null)$('#ob_fat').value=GOALS.fat;if(GOALS.smm!=null)$('#ob_smm').value=GOALS.smm;const p=pd(GOALS.date||'');if(p)$('#ob_date').value=`${p.getFullYear()}-${String(p.getMonth()+1).padStart(2,'0')}-${String(p.getDate()).padStart(2,'0')}`}}
 function showOB(){OBI=0;OBSEEN=true;$('#ob').hidden=false;renderOB()}
 async function endOB(){$('#ob').hidden=true;try{await merge('plan','onboard',{done:true,at:new Date().toISOString()})}catch(e){}ONB=true;
   if(OBD.plan==='custom'){location.hash='#tap';setTimeout(()=>{const b=$('#planBtn');b&&b.click()},500)}else{await load();toast('Sẵn sàng! Giờ điền hôm nay nhé')}}
 $('#obNext').onclick=async()=>{const st=OBS[OBI];$('#obNext').disabled=true;try{if(st.save)await st.save()}catch(e){$('#obMsg').textContent='Chưa lưu được: '+e.message;$('#obNext').disabled=false;return}$('#obNext').disabled=false;
   if(OBI<OBS.length-1){OBI++;renderOB()}else endOB()};
+$('#obLater').onclick=()=>{if(OBI<OBS.length-1){OBI++;renderOB()}else endOB()};
 $('#obBack').onclick=()=>{if(OBI>0){OBI--;renderOB()}};
 $('#obSkip').onclick=()=>endOB();
 $('#obOpen').onclick=e=>{e.preventDefault();showOB()};
