@@ -88,6 +88,10 @@ input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 10p
 .tm.ok .dot{background:var(--acc);color:#fff}.tm.part .dot{background:var(--goldsoft);color:var(--warn);border:1px solid var(--gold)}
 .tm b{display:block;font-size:14px}.tm small{color:var(--mute);font-size:12px}
 .tm .btn{padding:6px 12px;font-size:13px}
+.medals{display:grid;gap:8px}
+.md{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.mbig{font-size:30px;line-height:1}.md b{display:block;font-size:14px}.md small{color:var(--mute);font-size:12px}
+.wk{margin-top:6px;font-size:13px;font-weight:700;color:var(--gold)}
 .status{font-size:13px;font-weight:600;color:var(--ok);min-height:20px}
 </style>
 <style>
@@ -148,7 +152,7 @@ input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 10p
     <div class="card">
       <div class="prog">
         <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--accsoft)" stroke-width="4"/><circle id="ringArc" cx="18" cy="18" r="15.5" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 97.4"/></svg><b id="ringNum">0</b></div>
-        <div><div class="t" id="progTitle">Hôm nay</div><div class="muted" id="progSub"></div></div>
+        <div><div class="t" id="progTitle">Hôm nay</div><div class="muted" id="progSub"></div><div class="wk" id="weekLine"></div></div>
       </div>
     </div>
 
@@ -203,11 +207,14 @@ input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 10p
   </section>
 
   <section class="view" id="v-group" hidden>
+    <div class="card"><h2>Huy chương tuần</h2>
+      <p class="muted" style="margin:0 0 8px">Tuần tính từ thứ Hai đến Chủ nhật. Đủ 10 điều trong 3 ngày được 🥉 Đồng, 5 ngày được 🥈 Bạc, cả 7 ngày được 🥇 Vàng. Chuỗi 7, 21, 30, 100 ngày liên tiếp có huy hiệu riêng.</p>
+      <div class="medals" id="medals"></div></div>
     <div class="card"><h2>Mục tiêu nhóm tháng này</h2>
       <div class="goal"><i id="goalFill" style="width:0"></i></div>
       <div class="muted" id="goalTxt"></div></div>
     <div class="card"><h2>Bảng xếp hạng tháng</h2>
-      <table class="lb"><thead><tr><th>Tên</th><th>Ngày đủ</th><th>Chuỗi</th><th>Điều</th><th>Hành động</th></tr></thead><tbody id="lb"></tbody></table></div>
+      <table class="lb"><thead><tr><th>Tên</th><th>Ngày đủ</th><th>Chuỗi</th><th>Điều</th><th>Hành động</th><th>🏅</th></tr></thead><tbody id="lb"></tbody></table></div>
     <div class="card"><h2>Hôm nay mọi người viết gì</h2><div class="feed" id="feed"></div></div>
     <div class="card"><h2>Gợi ý cải tiến tuần này</h2>
       <p class="muted" style="margin-top:0">Dựa trên số liệu 7 ngày gần nhất của bạn, app đề xuất vài việc nhỏ cho tuần tới.</p>
@@ -321,11 +328,14 @@ async function save(){
   if(!state.authed)return;
   $('saveBtn').disabled=true;$('saveMsg').textContent='Đang lưu…';
   try{
+    const before=medalOf(weekFull(state.me,monday(new Date())));
     const r=await rpc('app_save',{p_person:state.me,p_pin:state.pin,p_day:TODAY,p_items:state.items,p_actions:state.actions});
     if(r==='ok'){
       state.entries[TODAY+'_'+state.me]={person:state.me,day:TODAY,items:state.items.map(x=>({...x})),actions:state.actions.map(x=>({...x}))};
       state.dirty=false;
       $('saveMsg').textContent=state.items.length>=MIN?'Đã lưu. Hôm nay đủ '+MIN+' điều.':'Đã lưu. Còn '+(MIN-state.items.length)+' điều nữa.';
+      const after=medalOf(weekFull(state.me,monday(new Date())));
+      if(after&&(!before||after.n>before.n))$('saveMsg').textContent='🎉 Chúc mừng! Bạn vừa đạt huy chương '+after.e+' '+after.t+' tuần này.';
     }else if(r==='bad'||r==='locked')logout('PIN không đúng.');
     else $('saveMsg').textContent='Chưa lưu được ('+r+').';
   }catch(e){$('saveMsg').textContent='Chưa lưu được, kiểm tra mạng rồi bấm lại.'}
@@ -405,7 +415,7 @@ function renderTeam(){
     const n=countOf(p.id,TODAY),me=p.id===state.me;
     const row=document.createElement('div');row.className='tm'+(n>=MIN?' ok':n>0?' part':'');
     const dot=document.createElement('span');dot.className='dot';dot.textContent=n>=MIN?'✓':n>0?n:'–';
-    const info=document.createElement('div');const b=document.createElement('b');b.textContent=p.short+(me?' (bạn)':'');
+    const info=document.createElement('div');const b=document.createElement('b');const wm=medalOf(weekFull(p.id,monday(new Date())));b.textContent=p.short+(me?' (bạn)':'')+(wm?' '+wm.e:'');
     const sm=document.createElement('small');sm.textContent=n>=MIN?('Đã xong, '+n+' điều'):n>0?('Đang viết, '+n+'/'+MIN+' điều'):'Chưa viết hôm nay';
     info.append(b,sm);row.append(dot,info);
     if(!me&&n<MIN){
@@ -423,6 +433,33 @@ function renderTeam(){
   if(!$('teamMsg').dataset.keep)$('teamMsg').textContent=left.length?('Còn '+left.length+' người chưa đủ: '+left.join(', ')+'. Tự cập nhật mỗi phút.'):'Cả nhóm đã đủ 10 điều hôm nay 🎉';
 }
 function fallbackCopy(t,done){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){$('teamMsg').textContent=t}a.remove()}
+/* ---------- huy chương ---------- */
+const MEDALS=[{n:7,e:'🥇',t:'Vàng'},{n:5,e:'🥈',t:'Bạc'},{n:3,e:'🥉',t:'Đồng'}];
+const STREAKS=[{n:100,e:'💎',t:'100 ngày'},{n:30,e:'🌟',t:'30 ngày'},{n:21,e:'🌱',t:'21 ngày thành thói quen'},{n:7,e:'🔥',t:'7 ngày liên tiếp'}];
+function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function weekFull(pid,mon){let c=0;for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);const k=fmt(d);if(k>TODAY)break;if(countOf(pid,k)>=MIN)c++}return c}
+function medalOf(n){return MEDALS.find(m=>n>=m.n)||null}
+function bestStreak(pid){const ds=Object.values(state.entries).filter(e=>e.person===pid&&(e.items||[]).length>=MIN).map(e=>e.day).sort();let best=0,cur=0,prev=null;
+  ds.forEach(k=>{const d=new Date(k+'T00:00:00');if(prev&&(d-prev)/864e5===1)cur++;else cur=1;best=Math.max(best,cur);prev=d});return best}
+function collection(pid){const days=Object.values(state.entries).filter(e=>e.person===pid).map(e=>e.day).sort();const res={'🥇':0,'🥈':0,'🥉':0};
+  if(!days.length)return res;let w=monday(new Date(days[0]+'T00:00:00'));const now=monday(new Date());
+  while(w<=now){const m=medalOf(weekFull(pid,w));if(m)res[m.e]++;w.setDate(w.getDate()+7)}return res}
+function weekLine(pid){const n=weekFull(pid,monday(new Date())),m=medalOf(n),left=7-((new Date().getDay()+6)%7)-1+(countOf(pid,TODAY)>=MIN?0:1);
+  const next=[...MEDALS].reverse().find(x=>x.n>n);
+  let t='Tuần này '+n+'/7 ngày'+(m?' · '+m.e+' '+m.t:'');
+  if(next&&next.n-n<=left)t+=' · thêm '+(next.n-n)+' ngày để đạt '+next.e;
+  return t}
+function renderMedals(){
+  const box=$('medals');if(!box)return;box.textContent='';
+  PEOPLE.forEach(p=>{
+    const n=weekFull(p.id,monday(new Date())),m=medalOf(n),col=collection(p.id),bs=bestStreak(p.id),sb=STREAKS.filter(x=>bs>=x.n);
+    const row=document.createElement('div');row.className='md';
+    const big=document.createElement('span');big.className='mbig';big.textContent=m?m.e:'🤍';
+    const info=document.createElement('div');const b=document.createElement('b');b.textContent=p.short+' · '+n+'/7 ngày tuần này';
+    const sm=document.createElement('small');sm.textContent='Bộ sưu tập: 🥇'+col['🥇']+'  🥈'+col['🥈']+'  🥉'+col['🥉']+(sb.length?'  ·  '+sb.map(x=>x.e+' '+x.t).join(', '):'')+(bs?'  ·  chuỗi dài nhất '+bs+' ngày':'');
+    info.append(b,sm);row.append(big,info);box.appendChild(row);
+  });
+}
 /* ---------- số liệu ---------- */
 function streak(pid){
   let d=new Date(),c=0;
@@ -483,7 +520,7 @@ function renderGroup(){
   const lb=$('lb');lb.textContent='';
   rows.forEach(r=>{
     const tr=document.createElement('tr');if(r.p.id===state.me)tr.className='me';
-    [r.p.short,r.s.full,r.st,r.s.items,r.s.acts].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+    const cl=collection(r.p.id);[r.p.short,r.s.full,r.st,r.s.items,r.s.acts,(cl['🥇']+cl['🥈']+cl['🥉'])].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
     lb.appendChild(tr);
   });
   const done=rows.reduce((a,r)=>a+r.s.full,0),poss=PEOPLE.length*now.getDate();
@@ -518,7 +555,7 @@ $('tipBtn').onclick=()=>{
 };
 
 /* ---------- khung chung ---------- */
-function renderAll(){renderWho();renderToday();renderTeam();updateLive();renderMonth();renderGroup();renderActBtns()}
+function renderAll(){renderWho();renderToday();renderTeam();renderMedals();if(state.me)$('weekLine').textContent=weekLine(state.me);updateLive();renderMonth();renderGroup();renderActBtns()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
   ['today','month','group'].forEach(v=>$('v-'+v).hidden=v!==b.dataset.v);
