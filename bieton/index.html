@@ -78,6 +78,12 @@ ol.items .x{border:0;background:none;color:var(--mute);font-size:18px;cursor:poi
 input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);min-width:0;flex:1}
 .live{margin-top:8px;font-size:14px;font-weight:700;color:var(--acc);background:var(--accsoft);border-radius:10px;padding:8px 12px}
 .live.done{color:var(--ok)}
+.team{display:grid;gap:8px}
+.tm{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}
+.tm .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--line);color:var(--mute)}
+.tm.ok .dot{background:var(--acc);color:#fff}.tm.part .dot{background:var(--goldsoft);color:var(--warn);border:1px solid var(--gold)}
+.tm b{display:block;font-size:14px}.tm small{color:var(--mute);font-size:12px}
+.tm .btn{padding:6px 12px;font-size:13px}
 .status{font-size:13px;font-weight:600;color:var(--ok);min-height:20px}
 </style>
 <style>
@@ -140,6 +146,12 @@ input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 10p
         <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--accsoft)" stroke-width="4"/><circle id="ringArc" cx="18" cy="18" r="15.5" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 97.4"/></svg><b id="ringNum">0</b></div>
         <div><div class="t" id="progTitle">Hôm nay</div><div class="muted" id="progSub"></div></div>
       </div>
+    </div>
+
+    <div class="card" id="teamCard">
+      <h2>Hôm nay của nhóm</h2>
+      <div class="team" id="team"></div>
+      <div class="muted" id="teamMsg" style="margin-top:6px"></div>
     </div>
 
     <div class="card">
@@ -383,6 +395,30 @@ $('actAdd').onclick=()=>{
 };
 $('saveBtn').onclick=save;
 $('resplitBtn').onclick=()=>{const n=state.items.length;if(resplit()){renderToday();updateLive();$('saveMsg').textContent='Đã tách từ '+n+' thành '+state.items.length+' ý. Bấm "Lưu hôm nay".'}else $('saveMsg').textContent='Các ý đã được tách đúng.'};
+function renderTeam(){
+  const box=$('team');if(!box)return;box.textContent='';
+  PEOPLE.forEach(p=>{
+    const n=countOf(p.id,TODAY),me=p.id===state.me;
+    const row=document.createElement('div');row.className='tm'+(n>=MIN?' ok':n>0?' part':'');
+    const dot=document.createElement('span');dot.className='dot';dot.textContent=n>=MIN?'✓':n>0?n:'–';
+    const info=document.createElement('div');const b=document.createElement('b');b.textContent=p.short+(me?' (bạn)':'');
+    const sm=document.createElement('small');sm.textContent=n>=MIN?('Đã xong, '+n+' điều'):n>0?('Đang viết, '+n+'/'+MIN+' điều'):'Chưa viết hôm nay';
+    info.append(b,sm);row.append(dot,info);
+    if(!me&&n<MIN){
+      const bt=document.createElement('button');bt.type='button';bt.className='btn';bt.textContent='Nhắc';
+      bt.onclick=()=>{
+        const msg=n>0?(p.short+' ơi, hôm nay '+p.short+' đã viết '+n+' điều rồi, còn '+(MIN-n)+' điều nữa là đủ 10 nè 🧡 '+location.href.split('?')[0]):(p.short+' ơi, hôm nay mình viết 10 điều biết ơn chưa? Vào đây ghi nhé 🧡 '+location.href.split('?')[0]);
+        const done=()=>{$('teamMsg').textContent='Đã chép lời nhắc cho '+p.short+'. Mở Zalo và dán vào tin nhắn.'};
+        try{navigator.clipboard.writeText(msg).then(done,()=>fallbackCopy(msg,done))}catch(e){fallbackCopy(msg,done)}
+      };
+      row.appendChild(bt);
+    }else{row.appendChild(document.createElement('span'))}
+    box.appendChild(row);
+  });
+  const left=PEOPLE.filter(p=>countOf(p.id,TODAY)<MIN).map(p=>p.short);
+  if(!$('teamMsg').dataset.keep)$('teamMsg').textContent=left.length?('Còn '+left.length+' người chưa đủ: '+left.join(', ')+'. Tự cập nhật mỗi phút.'):'Cả nhóm đã đủ 10 điều hôm nay 🎉';
+}
+function fallbackCopy(t,done){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){$('teamMsg').textContent=t}a.remove()}
 /* ---------- số liệu ---------- */
 function streak(pid){
   let d=new Date(),c=0;
@@ -478,7 +514,7 @@ $('tipBtn').onclick=()=>{
 };
 
 /* ---------- khung chung ---------- */
-function renderAll(){renderWho();renderToday();updateLive();renderMonth();renderGroup();renderActBtns()}
+function renderAll(){renderWho();renderToday();renderTeam();updateLive();renderMonth();renderGroup();renderActBtns()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
   ['today','month','group'].forEach(v=>$('v-'+v).hidden=v!==b.dataset.v);
