@@ -193,10 +193,11 @@ input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 10p
       <div class="muted" id="teamSum" style="margin-bottom:8px"></div>
       <div class="acts" id="tmBtns"></div>
       <div class="row">
-        <input type="text" id="tmWho" placeholder="Với ai? Ví dụ: bạn Hà, team tuyển sinh">
+        <input type="text" id="tmWho" placeholder="Với ai? Ví dụ: Hà, Nam, Mai">
         <input type="number" id="tmMin" min="1" max="600" inputmode="numeric" placeholder="Phút" style="max-width:84px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)" aria-label="Số phút">
       </div>
-      <div class="acts" id="tmQuick" style="margin-top:8px"></div>
+      <div class="acts" id="tmSize" style="margin-top:8px" role="group" aria-label="Số người"></div>
+      <div class="acts" id="tmQuick"></div>
       <textarea id="tmDid" style="min-height:64px" placeholder="Đã làm gì? Ví dụ: hướng dẫn cách soạn đề, ngồi nghe bạn chia sẻ khó khăn"></textarea>
       <textarea id="tmVal" style="min-height:52px;margin-top:8px" placeholder="Kết quả, giá trị cho đội ngũ (không bắt buộc). Ví dụ: bạn tự soạn được đề 15 phút"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" id="tmAdd" type="button">Ghi lại</button></div>
@@ -250,7 +251,7 @@ input[type=text]{border:1px solid var(--line);border-radius:10px;padding:8px 10p
 const PEOPLE=[{id:'long',name:'Mai Tài Long',short:'Long'},{id:'trang',name:'Trương Thùy Trang',short:'Trang'},{id:'linh',name:'Nguyễn Ngọc Linh',short:'Linh'}];
 const CATS={thay:'Thầy cô',ban:'Bạn bè',hs:'Học sinh',giup:'Người giúp đỡ',gd:'Gia đình',khac:'Khác'};
 const ACTS={nhan:'Nhắn cảm ơn',qua:'Tặng quà',gap:'Gặp mặt',goi:'Gọi điện',cafe:'Cà phê'};
-const TEAMT={daotao:'Đào tạo',kemcap:'Kèm cặp 1-1',langnghe:'Lắng nghe',trochuyen:'Trò chuyện',giaoviec:'Họp / giao việc'};
+const TEAMT={daotao:'Đào tạo',kemcap:'Kèm cặp',langnghe:'Lắng nghe',trochuyen:'Trò chuyện',giaoviec:'Họp / giao việc'};
 function fmtMin(m){m=Math.round(m||0);if(m<60)return m+' phút';const h=Math.floor(m/60),r=m%60;return h+' giờ'+(r?' '+r+' phút':'')}
 const MIN=10, GOAL=0.9;
 const $=id=>document.getElementById(id);
@@ -481,17 +482,19 @@ function renderMedals(){
   });
 }
 /* ---------- đội ngũ ---------- */
-let pickedTm='daotao';
+let pickedTm='daotao',pickedN=1;
+const sizeTxt=n=>'1-'+(n>=5?'5+':n);
 function renderTmBtns(){
   const c=$('tmBtns');c.textContent='';
   Object.entries(TEAMT).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=v;b.setAttribute('aria-pressed',String(pickedTm===k));b.onclick=()=>{pickedTm=k;renderTmBtns()};c.appendChild(b)});
+  const z=$('tmSize');z.textContent='';[1,2,3,4,5].forEach(n=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=sizeTxt(n)+(n===1?' (kèm 1 em)':'');b.setAttribute('aria-pressed',String(pickedN===n));b.onclick=()=>{pickedN=n;renderTmBtns()};z.appendChild(b)});
   const q=$('tmQuick');if(!q.childElementCount)[15,30,45,60,90].forEach(m=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=m+' phút';b.onclick=()=>{$('tmMin').value=m};q.appendChild(b)});
 }
 function teamMin(pid,from,to){let m=0,c=0;Object.values(state.entries).forEach(e=>{if(e.person!==pid||e.day<from||e.day>to)return;(e.team||[]).forEach(t=>{m+=Number(t.min)||0;c++})});return {m,c}}
 function renderTeamLog(){
   const l=$('tmList');l.textContent='';
   state.team.forEach((t,i)=>{const d=document.createElement('div');const sp=document.createElement('span');
-    sp.textContent=fmtMin(t.min)+' · '+(TEAMT[t.type]||t.type)+(t.who?' với '+t.who:'')+(t.did?' — '+t.did:'')+(t.val?' → '+t.val:'');
+    sp.textContent=fmtMin(t.min)+' · '+(TEAMT[t.type]||t.type)+(t.n?' '+sizeTxt(t.n):'')+(t.who?' với '+t.who:'')+(t.did?' — '+t.did:'')+(t.val?' → '+t.val:'');
     const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Xóa');x.onclick=()=>{state.team.splice(i,1);state.dirty=true;renderTeamLog()};
     d.append(sp,x);l.appendChild(d)});
   if(!state.me){$('teamSum').textContent='';return}
@@ -504,7 +507,7 @@ function renderTeamLog(){
 $('tmAdd').onclick=()=>{
   const m=parseInt($('tmMin').value,10),did=$('tmDid').value.trim();
   if(!(m>0)){$('teamSum').textContent='Nhập số phút (bấm nhanh 15, 30, 60…).';$('tmMin').focus();return}
-  state.team.push({type:pickedTm,who:$('tmWho').value.trim(),min:Math.min(m,600),did,val:$('tmVal').value.trim()});
+  state.team.push({type:pickedTm,n:pickedN,who:$('tmWho').value.trim(),min:Math.min(m,600),did,val:$('tmVal').value.trim()});
   ['tmWho','tmMin','tmDid','tmVal'].forEach(id=>$(id).value='');state.dirty=true;renderTeamLog();
 };
 /* ---------- số liệu ---------- */
@@ -581,7 +584,7 @@ function renderGroup(){
     const s=document.createElement('summary');s.textContent=p.name+' · '+(e&&e.items?e.items.length:0)+' điều';d.appendChild(s);
     if(e&&e.items&&e.items.length){const ul=document.createElement('ul');e.items.forEach(it=>{const li=document.createElement('li');li.textContent=it.text+' ('+CATS[it.cat]+')';ul.appendChild(li)});d.appendChild(ul)}
     else{const q=document.createElement('div');q.className='muted';q.textContent='Chưa viết hôm nay.';d.appendChild(q)}
-    const extra=[...(e&&e.actions||[]).map(a=>'Hành động: '+(ACTS[a.type]||a.type)+(a.who?' · '+a.who:'')+(a.note?' — '+a.note:'')),...(e&&e.team||[]).map(t=>'Đội ngũ: '+fmtMin(t.min)+' · '+(TEAMT[t.type]||t.type)+(t.who?' với '+t.who:'')+(t.did?' — '+t.did:'')+(t.val?' → '+t.val:''))];
+    const extra=[...(e&&e.actions||[]).map(a=>'Hành động: '+(ACTS[a.type]||a.type)+(a.who?' · '+a.who:'')+(a.note?' — '+a.note:'')),...(e&&e.team||[]).map(t=>'Đội ngũ: '+fmtMin(t.min)+' · '+(TEAMT[t.type]||t.type)+(t.n?' '+sizeTxt(t.n):'')+(t.who?' với '+t.who:'')+(t.did?' — '+t.did:'')+(t.val?' → '+t.val:''))];
     if(extra.length){const ul2=document.createElement('ul');extra.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul2.appendChild(li)});d.appendChild(ul2)}
     feed.appendChild(d);
   });
