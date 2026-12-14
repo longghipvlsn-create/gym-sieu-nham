@@ -272,6 +272,7 @@ section.on>.card:nth-of-type(2){animation-delay:.06s}section.on>.card:nth-of-typ
     <div class="card">
       <div class="lbl">Chạy / đi bộ</div>
       <div class="row" id="run"><button class="chip g" data-r="">Không</button><button class="chip r" data-r="🏃 Chạy">Chạy</button><button class="chip b" data-r="🚶 Đi bộ">Đi bộ</button></div>
+      <div class="row" style="margin-top:8px"><button class="chip" id="beerBtn" type="button" style="width:100%">🍻 Hôm nay có đi nhậu</button></div>
       <div class="step" style="margin-top:8px" id="kmBox"><input id="km" type="number" inputmode="decimal" step="0.1" min="0" max="50" placeholder="km"><span class="mut">km</span></div>
     </div>
 
@@ -468,7 +469,7 @@ async function dbGet(range){
     {const ks=Object.keys(DAYS).sort(),t=new Date();t.setHours(0,0,0,0);let st=ks.length?new Date(+ks[0].slice(0,4),+ks[0].slice(4,6)-1,+ks[0].slice(6)):t;if(st>t)st=t;st.setDate(st.getDate()-((st.getDay()+6)%7));FSTART=st;BASE=new Date(st);FEND=new Date(t.getFullYear()+1,11,31)}
     const rows=[];const T=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
     for(let d=new Date(FSTART),r=5;d<=FEND;d.setDate(d.getDate()+1),r++){const x=DAYS[dk(d)]||{};const wk=Math.floor((d-BASE)/864e5/7)+1;
-      rows.push([key(d),T[d.getDay()],x.w??'','',`Tuần ${wk}`,x.trained?'TRUE':'FALSE',x.babe||'','',x.cre??'',x.eat||'','','',x.note||'',x.ex||'','',x.run||'',x.km??''])}
+      rows.push([key(d),T[d.getDay()],x.w??'','',`Tuần ${wk}`,x.trained?'TRUE':'FALSE',x.babe||'','',x.cre??'',x.eat||'','','',x.note||'',x.ex||'','',x.run||'',x.km??'',x.beer?'TRUE':'FALSE'])}
     rows.forEach((r,i)=>{const ws=rows.slice(Math.max(0,i-6),i+1).map(x=>num(x[2])).filter(v=>v!=null);if(num(r[2])!=null&&ws.length)r[3]=(ws.reduce((a,b)=>a+b,0)/ws.length).toFixed(1)});
     if(p.sh==='HẰNG NGÀY')return rows;
     const W={};rows.forEach(r=>{(W[r[4]]=W[r[4]]||[]).push(r)});const today=new Date();today.setHours(0,0,0,0);
@@ -486,7 +487,7 @@ let QUEUE=Promise.resolve();
 function dbPut(range,values){const r=QUEUE.then(()=>dbPut0(range,values));QUEUE=r.catch(()=>{});return r}
 async function dbPut0(range,values){
   const p=pr(range),v=values[0]||[];
-  if(p.sh==='HẰNG NGÀY'){const F={2:'w',5:'trained',6:'babe',8:'cre',9:'eat',12:'note',13:'ex',15:'run',16:'km'};const o={};v.forEach((x,i)=>{const f=F[p.c1+i];if(f)o[f]=x===''?null:x});return merge('days',dk(rowDate(p.r1)),o)}
+  if(p.sh==='HẰNG NGÀY'){const F={2:'w',5:'trained',6:'babe',8:'cre',9:'eat',12:'note',13:'ex',15:'run',16:'km',17:'beer'};const o={};v.forEach((x,i)=>{const f=F[p.c1+i];if(f)o[f]=f==='beer'?(x===true||x==='TRUE'):(x===''?null:x)});return merge('days',dk(rowDate(p.r1)),o)}
   if(p.sh==='INBODY'){const F={1:'date',3:'score',4:'w',5:'smm',6:'fat',7:'pbf',9:'vis',10:'whr',29:'waist',30:'abd'};const o={};v.forEach((x,i)=>{const f=F[p.c1+i];if(!f)return;if(f==='date'&&typeof x==='number'){const d=new Date(Date.UTC(1899,11,30)+x*864e5);o.date=key(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}else o[f]=x===''?null:x});return merge('inbody','r'+p.r1,o)}
   if(p.sh==='NHẬT KÝ TẬP'){const id=LOGMAP[p.r1];if(id&&v.every(x=>x===''))return rpc('gym_del',{p_token:TOKEN,p_coll:'log',p_id:id})}
 }
@@ -494,8 +495,8 @@ async function dbApp(range,values){if(pr(range).sh!=='NHẬT KÝ TẬP')return;l
 async function load(){
   $('#sync').textContent='Đang tải dữ liệu…';
   try{
-    const [d,c,ib]=await Promise.all([get(GYM,'HẰNG NGÀY!A5:Q100'),get(GYM,'CAM KẾT!A21:N40'),get(IB,'INBODY!A7:AH23')]);
-    S.rows=d.map((r,i)=>({row:i+5,date:pd(r[0]),dow:r[1]||'',w:num(r[2]),avg:num(r[3]),week:r[4]||'',trained:r[5]==='TRUE',babe:r[6]||'',cre:num(r[8]),eat:r[9]||'',note:r[12]||'',ex:r[13]||'',run:r[15]||'',km:num(r[16])})).filter(r=>r.date);
+    const [d,c,ib]=await Promise.all([get(GYM,'HẰNG NGÀY!A5:R100'),get(GYM,'CAM KẾT!A21:N40'),get(IB,'INBODY!A7:AH23')]);
+    S.rows=d.map((r,i)=>({row:i+5,date:pd(r[0]),dow:r[1]||'',w:num(r[2]),avg:num(r[3]),week:r[4]||'',trained:r[5]==='TRUE',babe:r[6]||'',cre:num(r[8]),eat:r[9]||'',note:r[12]||'',ex:r[13]||'',run:r[15]||'',beer:r[17]==='TRUE'||r[17]===true,km:num(r[16])})).filter(r=>r.date);
     S.cam=c.filter(r=>/^Tuần/.test(r[0]||'')).map(r=>({wk:r[0],from:r[1],to:r[2],tap:num(r[3]),eat:num(r[5]),st:r[7]||'',fine:num(r[8]),cum:num(r[10]),bal:num(r[11]),ex:num(r[12])||0,rest:num(r[13])||0}));
     S.tgt=ib[0];S.ib=ib.slice(3).map((r,i)=>({row:i+10,name:r[0],date:r[1],score:num(r[3]),w:num(r[4]),smm:num(r[5]),fat:num(r[6]),pbf:num(r[7]),vis:num(r[9]),whr:num(r[10])}));
     if(cur<0){const t=key(new Date());cur=S.rows.findIndex(r=>key(r.date)===t);if(cur<0)cur=S.rows.length-1}
@@ -539,7 +540,7 @@ function ring(){const r=S.rows[cur];const items=[D.trained||r.trained===false&&D
   const cols=['#f26a21','#0e9f98','#ffc21a','#3ddc84'];for(let k=0;k<done;k++)g+=`<circle cx="32" cy="32" r="26" fill="none" stroke="${cols[k]}" stroke-width="7" stroke-dasharray="${seg-3} ${C-seg+3}" stroke-dashoffset="${-k*seg}" transform="rotate(-90 32 32)" stroke-linecap="round"/>`;
   g+=`<text x="32" y="38" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="18" fill="#f3f1ec">${done}/${NN}</text>`;$('#ring').innerHTML=g}
 function renderDay(){
-  const r=S.rows[cur];D={touched:r.trained||!!r.eat,trained:r.trained,babe:r.babe,eat:r.eat,w:r.w??'',cre:r.cre,run:r.run,km:r.km??'',note:r.note,ex:r.ex};
+  const r=S.rows[cur];D={touched:r.trained||!!r.eat,trained:r.trained,babe:r.babe,eat:r.eat,w:r.w??'',cre:r.cre,run:r.run,beer:!!r.beer,km:r.km??'',note:r.note,ex:r.ex};
   const isToday=key(r.date)===key(new Date());
   $('#dTitle').textContent=isToday?'Hôm nay':r.dow;$('#dSub').textContent=key(r.date);
   const last=S.rows.slice(0,cur).reverse().find(x=>x.trained&&x.babe);$('#lastBabe').textContent=last?`Lần trước: ${last.babe} (${key(last.date).slice(0,5)})`:'';
@@ -555,12 +556,12 @@ function paint(){
   $$('[data-e]').forEach(b=>b.classList.toggle('sel',b.dataset.e===D.eat));
   const dose=creDose(cur,D.trained);$('#creHint').textContent=dose?`gợi ý ${dose} g${D.trained?' (buổi '+(S.rows.slice(0,cur).filter(r=>r.trained).length+1)+'/62)':' (ngày nghỉ)'}`:'hết chu kỳ';
   $('#creBtn').classList.toggle('sel',D.cre!=null&&D.cre!=='');$('#cre').value=D.cre??'';$('#cre').placeholder=dose||'';
-  $$('[data-r]').forEach(b=>b.classList.toggle('sel',b.dataset.r===D.run));$('#kmBox').style.display=D.run?'flex':'none';
+  $$('[data-r]').forEach(b=>b.classList.toggle('sel',b.dataset.r===D.run));$('#kmBox').style.display=D.run?'flex':'none';$('#beerBtn').classList.toggle('sel',!!D.beer);$('#beerBtn').textContent=D.beer?'🍻 Có đi nhậu ✓':'🍻 Hôm nay có đi nhậu';
   ring();
 }
 $$('[data-t]').forEach(b=>b.onclick=()=>{D.touched=true;D.trained=b.dataset.t==='1';if(!D.trained)D.babe='';if(D.cre!=null&&D.cre!=='')D.cre=creDose(cur,D.trained);paint()});
 $$('[data-e]').forEach(b=>b.onclick=()=>{D.eat=b.dataset.e;paint()});
-$$('[data-r]').forEach(b=>b.onclick=()=>{D.run=b.dataset.r;paint()});
+$$('[data-r]').forEach(b=>b.onclick=()=>{D.run=b.dataset.r;paint()});$('#beerBtn').onclick=()=>{D.beer=!D.beer;paint()};
 $$('[data-s]').forEach(b=>b.onclick=()=>{const w=$('#w');const v=num(w.value)??num(w.placeholder)??START_W;w.value=(v+ +b.dataset.s).toFixed(1);ring()});
 $('#creBtn').onclick=()=>{D.cre=(D.cre!=null&&D.cre!=='')?null:creDose(cur,D.trained);paint()};
 $('#cre').oninput=e=>{D.cre=num(e.target.value);ring()};$('#w').oninput=ring;
@@ -579,7 +580,7 @@ $('#save').onclick=async()=>{
       put(GYM,`${H}F${r}:G${r}`,[[D.trained,D.trained?D.babe:'']]),
       put(GYM,`${H}I${r}:J${r}`,[[D.cre==null?'':D.cre,D.eat||'']]),
       put(GYM,`${H}M${r}:N${r}`,[[$('#note').value,$('#ex').value]]),
-      put(GYM,`${H}P${r}:Q${r}`,[[D.run,D.run&&km!=null?km:'']])]);
+      put(GYM,`${H}P${r}:R${r}`,[[D.run,D.run&&km!=null?km:'',!!D.beer]])]);
     m.textContent=MODE==='db'?'Đã lưu ✓':'Đã lưu vào Sheet ✓';toast('Đã lưu, tiếp tục giữ lửa nhé!');const before=$('#wkHead').textContent;await load();const gold=$('#wkHead').textContent.includes('VÀNG');boom(gold&&!before.includes('VÀNG')?160:50);
   }catch(e){m.textContent='Chưa lưu được: '+(e.code||e.message||e)}
   b.disabled=false;
